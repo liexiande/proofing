@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client RAW Proofing &amp; Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+- { border-radius: 0px !important; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAF9F6; color: #1A1A1A; overflow-x: hidden; }
+    .masonry-grid { column-count: 4; column-gap: 16px; }
+    @media (max-width: 1100px) { .masonry-grid { column-count: 3; } }
+    @media (max-width: 768px) { .masonry-grid { column-count: 2; column-gap: 10px; } }
+    .masonry-item { break-inside: avoid; margin-bottom: 16px; }
+  </style>
+</head>
+<body class="pb-28 antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-6 right-6 z-[200] bg-[#1A1A1A] text-white px-5 py-3.5 text-xs tracking-widest uppercase shadow-xl transform translate-y-[-150%] opacity-0 transition-all duration-300 flex items-center gap-3 border border-neutral-700">
+    <span id="toastIcon" class="text-sm text-[#B89758]">✓</span>
+    <span id="toastMessage">Notifikasi</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: CLIENT GALLERY VIEW (AKTIF SAAT DIBUKA DARI ?folder=) -->
+  <!-- ========================================================= -->
+  <div id="clientGalleryView" class="hidden">
+    <header class="relative w-full bg-[#141414] text-white flex flex-col justify-center items-center text-center px-6 pt-20 pb-14 border-b border-neutral-800">
+      <div class="absolute top-5 left-0 right-0 z-20 px-6 sm:px-10 flex items-center justify-between">
+        <span class="text-[10px] tracking-[0.3em] uppercase text-white/75">LXD VISUAL STUDIO</span>
+        <button type="button" id="topAdminBtn" onclick="openAdminView()" class="cursor-pointer flex items-center gap-2 bg-white/10 hover:bg-white hover:text-[#1A1A1A] text-white border border-white/30 px-4 py-2 text-[10px] tracking-[0.2em] uppercase transition-all">
+          <span>⚙ Admin Panel</span>
+        </button>
+      </div>
+
+      <div class="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
+        <p class="text-[11px] tracking-[0.28em] uppercase text-[#B89758] mb-3 font-medium">CLIENT RAW PROOFING GALLERY</p>
+        <h1 id="heroGalleryTitle" class="font-serif text-3xl sm:text-5xl font-normal tracking-[0.08em] uppercase leading-tight mb-4">Memuat Galeri...</h1>
+        <div class="w-14 h-[1px] bg-[#B89758] mb-4"></div>
+        <div class="flex flex-wrap items-center justify-center gap-3 text-xs tracking-[0.2em] uppercase text-white/90 font-light">
+          <span><span id="heroPhotoCount">0</span> Total Foto</span>
+          <span class="text-[#B89758]">&bull;</span>
+          <span id="heroQuotaBadge">Kuota Pilihan: Memuat...</span>
+        </div>
+      </div>
+    </header>
+
+    <nav id="gallerySection" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E8E6E1] px-4 sm:px-8 py-3.5">
+      <div class="max-w-[1500px] mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div id="galleryFilterTabs" class="flex items-center gap-5 overflow-x-auto pb-1 sm:pb-0">
+          <button type="button" id="tabAll" onclick="setFilter('all')" class="cursor-pointer text-xs tracking-[0.16em] uppercase py-1.5 border-b-2 border-[#1A1A1A] text-[#1A1A1A] font-medium whitespace-nowrap">
+            Semua Foto (<span id="tabAllCount">0</span>)
+          </button>
+          <div id="dynamicSubfolderTabs" class="flex items-center gap-5"></div>
+          <button type="button" id="tabSelected" onclick="setFilter('selected')" class="cursor-pointer text-xs tracking-[0.16em] uppercase py-1.5 border-b-2 border-transparent text-[#757575] hover:text-[#1A1A1A] flex items-center gap-2 whitespace-nowrap">
+            <span>Pilihan Saya</span>
+            <span id="tabSelectedBadge" class="bg-[#FAF9F6] border border-[#E8E6E1] text-[#1A1A1A] px-2 py-0.5 text-[11px] font-medium">0</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="Cari nama file..." class="w-44 sm:w-56 bg-[#FAF9F6] border border-[#E8E6E1] focus:border-[#1A1A1A] focus:bg-white outline-none px-3 py-2 text-xs">
+          <button type="button" id="navAdminBtn" onclick="openAdminView()" class="cursor-pointer bg-[#1A1A1A] hover:bg-neutral-800 text-white px-3.5 py-2 text-[11px] tracking-[0.14em] uppercase">
+            ⚙ Admin
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="max-w-[1500px] mx-auto px-4 sm:px-8 pt-8 pb-12">
+      <div id="loadingState" class="py-20 text-center bg-white border border-[#E8E6E1] p-8">
+        <p class="font-serif text-2xl text-[#1A1A1A] mb-2">Memuat Foto</p>
+        <p class="text-xs tracking-wider text-[#757575] max-w-md mx-auto leading-relaxed">Tunggu sebentar ya, foto-foto kamu sedang dimuat karena jumlahnya lumayan banyak. Mohon ditunggu ya...</p>
+      </div>
+      <div id="emptyState" class="hidden py-20 text-center bg-white border border-[#E8E6E1] p-8">
+        <p class="font-serif text-3xl text-[#1A1A1A] mb-2">Tidak ada foto ditemukan</p>
+        <p id="emptyStateSub" class="text-xs tracking-widest uppercase text-[#757575] mb-6"></p>
+        <button type="button" onclick="resetFilters()" class="border border-[#1A1A1A] px-6 py-2.5 text-xs tracking-[0.18em] uppercase">Tampilkan Semua Foto</button>
+      </div>
+      <div id="galleryContainer" class="masonry-grid"></div>
+    </main>
+
+    <div class="fixed bottom-0 left-0 right-0 z-40 bg-[#141414] text-white border-t border-neutral-800">
+      <div class="w-full h-1 bg-neutral-800">
+        <div id="quotaProgressBar" class="h-full bg-[#B89758] transition-all duration-300" style="width: 0%;"></div>
+      </div>
+      <div class="max-w-[1500px] mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span id="floatingSelectionText" class="font-serif text-2xl sm:text-3xl text-white">0</span>
+          <span class="text-xs tracking-[0.18em] uppercase text-neutral-400">Foto Terpilih</span>
+          <span id="quotaFullBadge" class="hidden bg-[#D94E4E] text-white text-[10px] tracking-[0.18em] uppercase px-2.5 py-1">Kuota Penuh</span>
+        </div>
+        <button type="button" onclick="openSubmitModal()" class="cursor-pointer bg-white text-[#1A1A1A] px-6 py-3 text-xs font-semibold tracking-[0.2em] uppercase">
+          Kirim Pilihan →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: ADMIN PANEL VIEW (HALAMAN UTAMA SAAT TANPA ?folder=) -->
+  <!-- ========================================================= -->
+  <div id="adminPanelView" class="min-h-screen bg-[#FAF9F6]">
+    <header class="bg-[#141414] text-white border-b border-neutral-800 px-4 sm:px-8 py-4">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-[10px] tracking-[0.26em] uppercase text-[#B89758]">LXD STUDIO &bull; CONTROL PANEL</p>
+          <h1 class="font-serif text-2xl sm:text-3xl tracking-wide">Admin Pengaturan Galeri, Kuota &amp; User</h1>
+        </div>
+        <button type="button" id="previewClientGalleryBtn" onclick="closeAdminView()" class="hidden cursor-pointer border border-white/30 hover:bg-white hover:text-[#1A1A1A] px-4 py-2.5 text-xs tracking-[0.16em] uppercase transition-colors">
+          ← Lihat Galeri Klien
+        </button>
+      </div>
+    </header>
+
+    <!-- STEP A: ADMIN LOGIN GATE -->
+    <div id="adminPinGate" class="max-w-md mx-auto px-4 py-14">
+      <div class="bg-white border border-[#E8E6E1] p-8 shadow-xs">
+        <div class="text-center mb-6">
+          <div class="w-12 h-12 mx-auto mb-3 bg-[#FAF9F6] border border-[#E8E6E1] flex items-center justify-center text-[#B89758] text-xl">🔒</div>
+          <p class="text-[10px] tracking-[0.25em] uppercase text-[#757575] mb-1">AKSES TERBATAS STUDIO</p>
+          <h2 class="font-serif text-3xl text-[#1A1A1A]">Login Admin Panel</h2>
+          <p class="text-[11px] text-[#757575] mt-2 leading-relaxed">
+            Untuk editor, marketing &amp; team <strong>@liexiande</strong><br>
+            Kontak admin <strong>@liexiande</strong> untuk access
+          </p>
+        </div>
+
+        <div class="space-y-4 mb-6">
+          <div>
+            <label class="block text-[10px] tracking-[0.18em] uppercase font-medium text-[#1A1A1A] mb-1.5">Username</label>
+            <input type="text" id="adminUsernameInput" value="admin" placeholder="admin" onkeydown="if(event.key==='Enter') document.getElementById('adminPassInput').focus()" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-sm font-mono outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] tracking-[0.18em] uppercase font-medium text-[#1A1A1A] mb-1.5">Password</label>
+            <input type="password" id="adminPassInput" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminLogin()" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-sm font-mono outline-none">
+          </div>
+        </div>
+
+        <button type="button" id="verifyPinBtn" onclick="verifyAdminLogin()" class="cursor-pointer w-full bg-[#1A1A1A] text-white hover:bg-neutral-800 py-3.5 text-xs font-medium tracking-[0.2em] uppercase transition-colors">
+          Masuk ke Admin Panel
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP B: ADMIN DASHBOARD -->
+    <div id="adminDashboardContent" class="hidden max-w-5xl mx-auto px-4 sm:px-8 py-8 space-y-8">
+      <div class="bg-white border border-[#E8E6E1] px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 bg-emerald-500 inline-block"></span>
+          <span class="text-[#757575]">Login sebagai:</span>
+          <strong id="loggedInUserLabel" class="font-mono text-[#1A1A1A]">admin</strong>
+          <span id="loggedInRoleBadge" class="bg-[#FAF9F6] border border-[#E8E6E1] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#B89758]">Owner</span>
+        </div>
+        <button type="button" onclick="logoutAdmin()" class="cursor-pointer text-[11px] tracking-[0.14em] uppercase text-[#D94E4E] hover:underline">
+          Keluar
+        </button>
+      </div>
+
+      <!-- Card 1: Pengaturan Folder Google Drive & Kuota Klien -->
+      <section class="bg-white border border-[#E8E6E1] p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-[#E8E6E1]">
+          <div>
+            <p class="text-[10px] tracking-[0.24em] uppercase text-[#B89758] font-medium">KONFIGURASI LINK &amp; KUOTA</p>
+            <h2 class="font-serif text-2xl sm:text-3xl text-[#1A1A1A]">Tambah / Edit Project Galeri Klien</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="startNewProjectForm()" class="cursor-pointer bg-[#B89758] text-white hover:opacity-90 px-4 py-2 text-[11px] font-medium tracking-[0.16em] uppercase transition-opacity">
+              + Buat Project Baru
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div>
+              <label class="block text-[11px] tracking-[0.15em] uppercase font-medium text-[#1A1A1A] mb-1.5">Google Drive Sharing Link / Folder ID</label>
+              <input type="text" id="adminGdriveInput" oninput="handleGdriveInputChange(this.value)" placeholder="https://drive.google.com/drive/folders/1A2B3C..." class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-xs font-mono outline-none">
+              <div class="mt-2 bg-[#FAF9F6] border border-[#E8E6E1] px-3 py-1.5 text-[11px] flex justify-between">
+                <span class="text-[#757575]">Folder ID:</span>
+                <span id="extractedFolderIdDisplay" class="font-mono font-semibold">-</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] tracking-[0.15em] uppercase font-medium text-[#1A1A1A] mb-1.5">Judul Galeri / Nama Klien</label>
+              <input type="text" id="adminGalleryTitleInput" placeholder="Vito & Nike — Wedding Proofing" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-sm outline-none">
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-[11px] tracking-[0.15em] uppercase font-medium text-[#1A1A1A] mb-1.5">Kuota Pilihan Foto</label>
+              <div class="flex items-center gap-3">
+                <input type="number" id="adminMaxQuotaInput" min="0" value="0" class="w-32 border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-base font-semibold outline-none">
+                <span class="text-xs text-[#757575]">foto <span class="block text-[11px]">(Isi <strong>0</strong> untuk tanpa batas)</span></span>
+              </div>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button type="button" onclick="setQuotaPreset(10)" class="cursor-pointer px-3 py-1.5 text-[11px] border border-[#E8E6E1] bg-[#FAF9F6] hover:border-[#1A1A1A]">10 Foto</button>
+                <button type="button" onclick="setQuotaPreset(30)" class="cursor-pointer px-3 py-1.5 text-[11px] border border-[#E8E6E1] bg-[#FAF9F6] hover:border-[#1A1A1A]">30 Foto</button>
+                <button type="button" onclick="setQuotaPreset(50)" class="cursor-pointer px-3 py-1.5 text-[11px] border border-[#E8E6E1] bg-[#FAF9F6] hover:border-[#1A1A1A]">50 Foto</button>
+                <button type="button" onclick="setQuotaPreset(0)" class="cursor-pointer px-3 py-1.5 text-[11px] border border-[#E8E6E1] bg-[#FAF9F6] hover:border-[#1A1A1A]">Unlimited (0)</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] tracking-[0.15em] uppercase font-medium text-[#1A1A1A] mb-1.5">Nomor WhatsApp Editor</label>
+              <input type="tel" id="adminWhatsappInput" placeholder="6281234567890" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-sm font-mono outline-none">
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-[#E8E6E1] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex-1 flex items-center">
+            <input type="text" id="clientShareLinkOutput" readonly class="w-full bg-[#FAF9F6] border border-[#E8E6E1] px-3 py-2.5 text-xs font-mono outline-none">
+            <button type="button" onclick="copyShareLink()" class="cursor-pointer bg-[#FAF9F6] hover:bg-[#1A1A1A] hover:text-white border border-l-0 border-[#E8E6E1] px-4 py-2.5 text-xs uppercase tracking-wider whitespace-nowrap">Copy Link</button>
+          </div>
+          <button type="button" id="saveAdminBtn" onclick="saveAdminSettings()" class="cursor-pointer bg-[#1A1A1A] text-white hover:bg-neutral-800 px-8 py-3 text-xs font-medium tracking-[0.2em] uppercase transition-colors">
+            Simpan Project
+          </button>
+        </div>
+
+        <!-- Daftar Semua Project Klien -->
+        <div class="mt-8 pt-6 border-t border-[#E8E6E1]">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="text-[11px] tracking-[0.16em] uppercase font-semibold text-[#1A1A1A]">Daftar Project Klien Tersimpan</span>
+              <span id="projectCountBadge" class="ml-2 text-[11px] text-[#757575]">(0 Project)</span>
+            </div>
+            <button type="button" onclick="fetchAllProjects()" class="cursor-pointer text-[10px] tracking-[0.14em] uppercase border border-[#E8E6E1] px-2.5 py-1 hover:border-[#1A1A1A]">↻ Muat Ulang</button>
+          </div>
+          <div id="savedProjectsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- Card 2: Manajemen User & Ganti Password -->
+      <section class="bg-white border border-[#E8E6E1] p-6 sm:p-8 shadow-xs">
+        <div class="pb-5 mb-6 border-b border-[#E8E6E1]">
+          <p class="text-[10px] tracking-[0.24em] uppercase text-[#B89758] font-medium">KEAMANAN &amp; TIM STUDIO</p>
+          <h2 class="font-serif text-2xl sm:text-3xl text-[#1A1A1A]">Manajemen User Admin &amp; Ganti Password</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="bg-[#FAF9F6] border border-[#E8E6E1] p-5 space-y-4">
+            <h3 class="text-xs tracking-[0.16em] uppercase font-semibold text-[#1A1A1A]">Ganti Password Akun Saya</h3>
+            <div>
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-[#757575] mb-1">Password Lama</label>
+              <input type="password" id="oldPasswordInput" placeholder="Masukkan password saat ini" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-white px-3 py-2 text-xs font-mono outline-none">
+            </div>
+            <div>
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-[#757575] mb-1">Password Baru (Min. 4 karakter)</label>
+              <input type="password" id="newPasswordInput" placeholder="Masukkan password baru" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-white px-3 py-2 text-xs font-mono outline-none">
+            </div>
+            <div>
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-[#757575] mb-1">Konfirmasi Password Baru</label>
+              <input type="password" id="confirmPasswordInput" placeholder="Ulangi password baru" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-white px-3 py-2 text-xs font-mono outline-none">
+            </div>
+            <button type="button" id="changePassBtn" onclick="handleChangePassword()" class="cursor-pointer w-full bg-[#1A1A1A] text-white hover:bg-neutral-800 py-2.5 text-[11px] font-medium tracking-[0.18em] uppercase transition-colors">
+              Perbarui Password
+            </button>
+          </div>
+
+          <div class="bg-[#FAF9F6] border border-[#E8E6E1] p-5 space-y-4">
+            <h3 class="text-xs tracking-[0.16em] uppercase font-semibold text-[#1A1A1A]">Tambah User Baru</h3>
+            <div>
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-[#757575] mb-1">Username Baru</label>
+              <input type="text" id="newAdminUsernameInput" placeholder="Contoh: editor1" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-white px-3 py-2 text-xs font-mono outline-none">
+            </div>
+            <div>
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-[#757575] mb-1">Password Awal</label>
+              <input type="password" id="newAdminPasswordInput" placeholder="Minimal 4 karakter" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-white px-3 py-2 text-xs font-mono outline-none">
+            </div>
+            <div>
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-[#757575] mb-1">Peran / Role</label>
+              <select id="newAdminRoleInput" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-white px-3 py-2 text-xs outline-none">
+                <option value="Editor">Editor (Kelola Galeri &amp; Pilihan)</option>
+                <option value="Admin">Admin Studio</option>
+              </select>
+            </div>
+            <button type="button" id="addUserBtn" onclick="handleAddAdminUser()" class="cursor-pointer w-full bg-[#B89758] text-white hover:opacity-90 py-2.5 text-[11px] font-medium tracking-[0.18em] uppercase transition-opacity">
+              + Tambahkan User
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-[#E8E6E1]">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] tracking-[0.16em] uppercase font-medium text-[#1A1A1A]">Daftar Akun Terdaftar</span>
+            <span id="adminUserCountBadge" class="text-[11px] text-[#757575]">0 Akun</span>
+          </div>
+          <div id="adminUsersListContainer" class="divide-y divide-[#E8E6E1] border border-[#E8E6E1] bg-[#FAF9F6]"></div>
+        </div>
+      </section>
+
+      <!-- Card 3: Client Submission History -->
+      <section class="bg-white border border-[#E8E6E1] p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#E8E6E1]">
+          <div>
+            <p class="text-[10px] tracking-[0.24em] uppercase text-[#B89758] font-medium">LOG EDITOR</p>
+            <h2 class="font-serif text-2xl sm:text-3xl text-[#1A1A1A]">Riwayat Submission Klien</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="historyStatusFilter" onchange="renderHistoryList(cachedSubmissionHistory)" class="bg-[#FAF9F6] border border-[#E8E6E1] focus:border-[#1A1A1A] px-3 py-1.5 text-[11px] uppercase tracking-wider outline-none">
+              <option value="ALL">Semua Status</option>
+              <option value="Sortir">Sortir</option>
+              <option value="Edited">Edited</option>
+              <option value="Finished">Finished</option>
+              <option value="Uploaded">Uploaded</option>
+              <option value="Archived">Archived</option>
+            </select>
+            <button type="button" onclick="downloadAllSubmissionsCsv()" class="cursor-pointer text-[11px] tracking-[0.14em] uppercase bg-[#FAF9F6] border border-[#E8E6E1] px-3 py-1.5 hover:border-[#1A1A1A]">↓ Export Semua (CSV)</button>
+            <button type="button" onclick="loadAdminHistory()" class="cursor-pointer text-[11px] tracking-[0.14em] uppercase border border-[#E8E6E1] px-3 py-1.5 hover:border-[#1A1A1A]">↻ Refresh</button>
+          </div>
+        </div>
+        <div id="submissionHistoryList" class="space-y-4"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- EDIT SUBMISSION MODAL (ADMIN) -->
+  <div id="editSubmissionModal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-lg border border-[#E8E6E1] p-6 sm:p-8 relative my-8">
+      <button type="button" onclick="closeEditSubmissionModal()" class="cursor-pointer absolute top-5 right-5 text-[#757575] hover:text-[#1A1A1A] text-lg">✕</button>
+      <p class="text-[10px] tracking-[0.25em] uppercase text-[#B89758] font-medium mb-1">UPDATE DATA &amp; PROGRES EDITOR</p>
+      <h2 class="font-serif text-3xl text-[#1A1A1A] mb-5">Edit Submission Klien</h2>
+
+      <input type="hidden" id="editSubRowIndex">
+      <div class="space-y-4">
+        <div>
+          <label class="block text-[10px] tracking-[0.16em] uppercase text-[#1A1A1A] mb-1.5 font-medium">Nama Klien</label>
+          <input type="text" id="editSubClientName" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-sm outline-none">
+        </div>
+
+        <div>
+          <label class="block text-[10px] tracking-[0.16em] uppercase text-[#1A1A1A] mb-1.5 font-medium">Status Produksi</label>
+          <select id="editSubStatus" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-xs uppercase tracking-wider outline-none">
+            <option value="Sortir">Sortir</option>
+            <option value="Edited">Edited</option>
+            <option value="Finished">Finished</option>
+            <option value="Uploaded">Uploaded</option>
+            <option value="Archived">Archived</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] tracking-[0.16em] uppercase text-[#1A1A1A] mb-1.5 font-medium">Daftar File Terpilih (Pisahkan dengan koma atau baris baru)</label>
+          <textarea id="editSubFilesList" rows="4" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white p-3 text-xs font-mono outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[10px] tracking-[0.16em] uppercase text-[#1A1A1A] mb-1.5 font-medium">Catatan Editor / Link Hasil Jadi (Opsional)</label>
+          <input type="text" id="editSubNote" placeholder="Contoh: Sudah diupload ke GDrive Final / Revisi tone warm..." class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-xs outline-none">
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" onclick="closeEditSubmissionModal()" class="cursor-pointer px-5 py-2.5 border border-[#E8E6E1] text-xs uppercase text-[#757575]">Batal</button>
+        <button type="button" id="saveEditSubBtn" onclick="saveEditedSubmission()" class="cursor-pointer px-6 py-2.5 bg-[#1A1A1A] text-white hover:bg-neutral-800 text-xs font-medium tracking-[0.16em] uppercase">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX MODAL -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 bg-neutral-950/98 hidden flex-col justify-between select-none">
+    <div class="flex items-center justify-between px-6 py-4 text-white border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <span id="lbCounter" class="text-xs tracking-[0.2em] text-neutral-400">1 / 1</span>
+        <span id="lbFilename" class="text-xs font-mono">-</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="button" id="lbSelectBtn" onclick="toggleLightboxSelect()" class="cursor-pointer flex items-center gap-2 px-4 py-2 border border-white/30 text-xs uppercase">
+          <span id="lbHeartIcon">♡</span>
+          <span id="lbSelectText">Pilih Foto</span>
+        </button>
+        <button type="button" onclick="closeLightbox()" class="cursor-pointer p-2 text-neutral-400 hover:text-white text-xl">✕</button>
+      </div>
+    </div>
+    <div class="relative flex-1 flex items-center justify-center px-6 py-4" onclick="if(event.target===this) closeLightbox()">
+      <button type="button" onclick="navigateLightbox(-1)" class="cursor-pointer absolute left-4 p-3 bg-black/50 text-white border border-white/20">‹</button>
+      <img id="lbImage" src="" alt="" class="max-h-[78vh] max-w-full object-contain">
+      <button type="button" onclick="navigateLightbox(1)" class="cursor-pointer absolute right-4 p-3 bg-black/50 text-white border border-white/20">›</button>
+    </div>
+    <div class="py-3 text-center text-[10px] tracking-[0.2em] uppercase text-neutral-500 border-t border-white/10">Panah ← → Navigasi &bull; Spasi Select &bull; Esc Tutup</div>
+  </div>
+
+  <!-- SUBMIT MODAL -->
+  <div id="submitModal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-xl border border-[#E8E6E1] p-6 sm:p-10 relative my-8">
+      <button type="button" onclick="closeSubmitModal()" class="cursor-pointer absolute top-5 right-5 text-[#757575] hover:text-[#1A1A1A] text-lg">✕</button>
+      <div id="submitFormStep">
+        <p class="text-[10px] tracking-[0.25em] uppercase text-[#B89758] font-medium mb-1">KONFIRMASI SELEKSI FOTO</p>
+        <h2 class="font-serif text-3xl text-[#1A1A1A] mb-2">Kirim Daftar Pilihan</h2>
+        <p class="text-xs text-[#757575] mb-5">Anda telah memilih <strong id="modalSelectedCount" class="text-[#1A1A1A]">0</strong> foto untuk diproses editing.</p>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-[11px] tracking-[0.16em] uppercase text-[#1A1A1A] mb-1.5 font-medium">Nama Klien / Pasangan *</label>
+            <input type="text" id="clientNameInput" placeholder="Masukkan nama Anda..." class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] px-3.5 py-2.5 text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] tracking-[0.16em] uppercase text-[#757575] mb-1.5">Ringkasan File Terpilih:</label>
+            <div id="modalFileListPreview" class="max-h-28 overflow-y-auto bg-[#FAF9F6] border border-[#E8E6E1] p-2.5 text-[11px] font-mono"></div>
+          </div>
+        </div>
+        <div class="mt-6 flex flex-col sm:flex-row justify-end gap-3">
+          <button type="button" onclick="closeSubmitModal()" class="cursor-pointer px-5 py-3 border border-[#E8E6E1] text-xs uppercase text-[#757575]">Batal</button>
+          <button type="button" id="submitWaBtn" onclick="processSubmission(true)" class="cursor-pointer px-6 py-3 bg-[#1F8E4D] text-white text-xs uppercase font-medium">Simpan &amp; Kirim ke WhatsApp</button>
+          <button type="button" id="submitOnlyBtn" onclick="processSubmission(false)" class="cursor-pointer px-6 py-3 bg-[#1A1A1A] text-white text-xs uppercase font-medium">Simpan Pilihan</button>
+        </div>
+      </div>
+
+      <div id="submitSuccessStep" class="hidden">
+        <div class="inline-block bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1 text-[10px] tracking-[0.18em] uppercase mb-3">✓ Pilihan Tersimpan</div>
+        <h2 class="font-serif text-3xl text-[#1A1A1A] mb-2">Daftar File Siap Edit</h2>
+        <p class="text-xs text-[#757575] mb-5">Terima kasih, <strong id="displayClientName" class="text-[#1A1A1A]"></strong>.</p>
+        <a id="whatsappDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full bg-[#1F8E4D] text-white py-3.5 px-6 text-xs font-semibold tracking-[0.18em] uppercase flex items-center justify-center gap-2 mb-5">
+          <span>Kirim Daftar Pilihan via WhatsApp</span>
+        </a>
+        <div class="bg-[#141414] text-neutral-100 p-4 mb-4">
+          <div class="flex justify-between mb-2">
+            <span class="text-[10px] tracking-[0.16em] uppercase text-[#B89758]">Format Lightroom Classic</span>
+            <button type="button" onclick="copyTextElement('lightroomOutputText', this, 'Salin')" class="cursor-pointer bg-white text-[#1A1A1A] px-2.5 py-1 text-[10px] font-semibold uppercase">Salin</button>
+          </div>
+          <textarea id="lightroomOutputText" readonly rows="2" class="w-full bg-transparent text-xs font-mono text-emerald-300 outline-none resize-none"></textarea>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" onclick="closeSubmitModal()" class="cursor-pointer px-8 py-3 bg-[#1A1A1A] text-white text-xs uppercase">Selesai &amp; Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUBDOMAIN_BASE_URL = (window.PROOFING_CONFIG && window.PROOFING_CONFIG.subdomainUrl)
+      || (window.location.origin + window.location.pathname.replace(/\/index\.html$/i, '').replace(/\/$/, ''));
+
+    const GAS_BACKEND_URL = (window.PROOFING_CONFIG && window.PROOFING_CONFIG.gasExecUrl)
+      || 'https://script.google.com/macros/s/AKfycbwMBNDsD4PuIDBMtq2wBHcW4azFPqBZKIDlRuUfRB5H4aWVDbeHtAEuVqjpcljIDPvL/exec';
+
+    let activeFolderId = '';
+    let galleryTitle = 'Client Proofing Gallery';
+    let maxQuota = 0;
+    let whatsappNumber = '6281234567890';
+    let webAppBaseUrl = SUBDOMAIN_BASE_URL;
+    let allPhotos = [];
+    let availableSubfolders = [];
+    let selectedFilenames = new Set();
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let currentFilteredPhotos = [];
+    let currentLightboxIndex = 0;
+
+    let verifiedAdminUser = '';
+    let verifiedAdminPass = '';
+    let verifiedAdminRole = 'Owner';
+    let cachedSubmissionHistory = [];
+    let cachedProjectsList = [];
+
+    function isGasRuntime() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function callBackend(fnName, args) {
+      const callArgs = Array.isArray(args) ? args : [];
+      return new Promise(function(resolve, reject) {
+        if (isGasRuntime()) {
+          let runner = google.script.run
+            .withSuccessHandler(function(res) { resolve(res); })
+            .withFailureHandler(function(err) { reject(err || new Error('GAS error')); });
+          if (typeof runner[fnName] === 'function') {
+            runner[fnName].apply(runner, callArgs);
+          } else {
+            reject(new Error('Fungsi ' + fnName + ' tidak ditemukan'));
+          }
+          return;
+        }
+
+        fetch(GAS_BACKEND_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: fnName, args: callArgs })
+        })
+          .then(function(resp) {
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            return resp.json();
+          })
+          .then(function(data) { resolve(data); })
+          .catch(function(err) { reject(err); });
+      });
+    }
+
+    function initApp() {
+      const urlParams = new URLSearchParams(window.location.search);
+      activeFolderId = urlParams.get('folder') || '';
+      if (activeFolderId && urlParams.get('mode') !== 'admin') {
+        document.getElementById('previewClientGalleryBtn').classList.remove('hidden');
+        closeAdminView();
+        loadGalleryFromDrive(activeFolderId);
+      } else {
+        openAdminView();
+        if (activeFolderId) {
+          document.getElementById('previewClientGalleryBtn').classList.remove('hidden');
+          loadGalleryFromDrive(activeFolderId);
+        }
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+
+    function showToast(message, icon) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').innerText = message;
+      document.getElementById('toastIcon').innerText = icon || '✓';
+      toast.classList.remove('translate-y-[-150%]', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(function() {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-[-150%]', 'opacity-0');
+      }, 3200);
+    }
+
+    function extractFolderId(input) {
+      if (!input) return '';
+      const str = String(input).trim();
+      const folderMatch = str.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+      if (folderMatch && folderMatch[1]) return folderMatch[1];
+      const idParamMatch = str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (idParamMatch && idParamMatch[1]) return idParamMatch[1];
+      return str.replace(/[^a-zA-Z0-9_-]/g, '');
+    }
+
+    function loadGalleryFromDrive(folderId) {
+      document.getElementById('loadingState').classList.remove('hidden');
+      callBackend('getPhotosFromDrive', [folderId])
+        .then(function(res) {
+          document.getElementById('loadingState').classList.add('hidden');
+          if (!res || res.status !== 'success') {
+            document.getElementById('heroGalleryTitle').innerText = 'Galeri Belum Diatur';
+            document.getElementById('heroQuotaBadge').innerText = 'Silakan Buka Admin Panel';
+            document.getElementById('emptyState').classList.remove('hidden');
+            document.getElementById('emptyStateSub').innerText = (res && res.message) ? res.message : 'Folder Google Drive belum dikonfigurasi.';
+            return;
+          }
+          activeFolderId = res.folderId;
+          galleryTitle = res.galleryTitle;
+          maxQuota = Number(res.maxQuota) || 0;
+          whatsappNumber = res.whatsappNumber || '6281234567890';
+          webAppBaseUrl = SUBDOMAIN_BASE_URL;
+          updateShareLink(activeFolderId);
+          allPhotos = res.photos || [];
+          availableSubfolders = res.subfolders || [];
+          activeFilter = 'all';
+          renderSubfolderTabs();
+          applyGalleryHeaderUI();
+          updateSelectionUI();
+          renderGallery();
+        })
+        .catch(function() {
+          document.getElementById('loadingState').classList.add('hidden');
+          document.getElementById('heroGalleryTitle').innerText = 'Siap Konfigurasi';
+          document.getElementById('heroQuotaBadge').innerText = 'Klik ⚙ Admin untuk mulai';
+        });
+    }
+
+    function applyGalleryHeaderUI() {
+      document.getElementById('heroGalleryTitle').innerText = galleryTitle || 'Client Proofing Gallery';
+      document.getElementById('heroPhotoCount').innerText = allPhotos.length;
+      document.getElementById('tabAllCount').innerText = allPhotos.length;
+      document.getElementById('heroQuotaBadge').innerText = maxQuota > 0
+        ? 'Kuota Pilihan: ' + maxQuota + ' Foto'
+        : 'Kuota Pilihan: Unlimited';
+    }
+
+    function renderSubfolderTabs() {
+      const container = document.getElementById('dynamicSubfolderTabs');
+      if (!availableSubfolders || availableSubfolders.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = availableSubfolders.map(function(folderName) {
+        const countInFolder = allPhotos.filter(function(p) { return p.folderName === folderName; }).length;
+        const safeArg = folderName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return '<button type="button" data-folder-tab="' + folderName.replace(/"/g, '&quot;') + '" onclick="setFilter(\'folder:' + safeArg + '\')" class="subfolder-tab-btn cursor-pointer text-xs tracking-[0.16em] uppercase py-1.5 border-b-2 border-transparent text-[#757575] hover:text-[#1A1A1A] whitespace-nowrap">' +
+          folderName + ' (' + countInFolder + ')' +
+        '</button>';
+      }).join('');
+    }
+
+    function updateFilterTabsActiveUI() {
+      const tabAll = document.getElementById('tabAll');
+      const tabSelected = document.getElementById('tabSelected');
+      const activeClass = 'cursor-pointer text-xs tracking-[0.16em] uppercase py-1.5 border-b-2 border-[#1A1A1A] text-[#1A1A1A] font-medium whitespace-nowrap';
+      const inactiveClass = 'cursor-pointer text-xs tracking-[0.16em] uppercase py-1.5 border-b-2 border-transparent text-[#757575] hover:text-[#1A1A1A] whitespace-nowrap';
+
+      tabAll.className = activeFilter === 'all' ? activeClass : inactiveClass;
+      tabSelected.className = (activeFilter === 'selected' ? activeClass : inactiveClass) + ' flex items-center gap-2';
+
+      const subBtns = document.querySelectorAll('.subfolder-tab-btn');
+      subBtns.forEach(function(btn) {
+        const targetFilter = 'folder:' + btn.getAttribute('data-folder-tab');
+        btn.className = 'subfolder-tab-btn ' + (activeFilter === targetFilter ? activeClass : inactiveClass);
+      });
+    }
+
+    function isQuotaReached() {
+      return maxQuota > 0 && selectedFilenames.size >= maxQuota;
+    }
+
+    function renderGallery() {
+      const container = document.getElementById('galleryContainer');
+      const emptyState = document.getElementById('emptyState');
+      currentFilteredPhotos = allPhotos.filter(function(p) {
+        let matchTab = true;
+        if (activeFilter === 'selected') {
+          matchTab = selectedFilenames.has(p.filename);
+        } else if (activeFilter.indexOf('folder:') === 0) {
+          const targetFolder = activeFilter.slice(7);
+          matchTab = p.folderName === targetFolder;
+        }
+        const matchSearch = p.filename.toLowerCase().includes(searchQuery.toLowerCase().trim());
+        return matchTab && matchSearch;
+      });
+
+      if (currentFilteredPhotos.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        document.getElementById('emptyStateSub').innerText = activeFilter === 'selected'
+          ? 'Belum ada foto yang dipilih.'
+          : 'Tidak ada foto di kategori ini.';
+        return;
+      }
+      emptyState.classList.add('hidden');
+      const quotaFull = isQuotaReached();
+      const showFolderBadge = availableSubfolders && availableSubfolders.length > 0 && activeFilter === 'all';
+
+      container.innerHTML = currentFilteredPhotos.map(function(photo, idx) {
+        const isSelected = selectedFilenames.has(photo.filename);
+        const isDisabled = !isSelected && quotaFull;
+        const safeFilenameArg = photo.filename.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return '<div class="photo-card masonry-item group relative bg-white overflow-hidden cursor-pointer ' + (isSelected ? 'ring-2 ring-[#D94E4E]' : '') + '" onclick="openLightbox(' + idx + ')">' +
+          '<img src="' + photo.url + '" alt="' + photo.filename + '" loading="lazy" class="w-full block">' +
+          '<div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/15 flex flex-col justify-between p-3.5 ' + (isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100') + ' transition-opacity">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              (showFolderBadge ? '<span class="bg-black/65 text-white text-[9px] tracking-[0.14em] uppercase px-2 py-0.5">' + photo.folderName + '</span>' : '<span></span>') +
+              (isSelected ? '<span class="bg-[#D94E4E] text-white text-[9px] tracking-[0.18em] uppercase px-2 py-0.5">Selected</span>' : '') +
+            '</div>' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="text-white text-[11px] font-mono">' + photo.filename + '</span>' +
+              '<button type="button" onclick="event.stopPropagation(); togglePhotoSelection(\'' + safeFilenameArg + '\')" class="w-9 h-9 flex items-center justify-center ' + (isSelected ? 'bg-[#D94E4E] text-white' : (isDisabled ? 'bg-neutral-800/80 text-neutral-400' : 'bg-white text-[#1A1A1A]')) + '">' +
+                (isSelected ? '♥' : '♡') +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function togglePhotoSelection(filename) {
+      if (selectedFilenames.has(filename)) {
+        selectedFilenames.delete(filename);
+      } else {
+        if (isQuotaReached()) return showToast('Kuota pilihan foto (' + maxQuota + ' foto) sudah terpenuhi.', '!');
+        selectedFilenames.add(filename);
+      }
+      updateSelectionUI();
+      renderGallery();
+      syncLightboxButtonState();
+    }
+
+    function updateSelectionUI() {
+      const count = selectedFilenames.size;
+      const ratioText = maxQuota > 0 ? count + ' / ' + maxQuota : String(count);
+      document.getElementById('tabSelectedBadge').innerText = maxQuota > 0 ? count + ' / ' + maxQuota : count + ' (∞)';
+      document.getElementById('floatingSelectionText').innerText = ratioText;
+      document.getElementById('modalSelectedCount').innerText = ratioText;
+
+      const progressBar = document.getElementById('quotaProgressBar');
+      const fullBadge = document.getElementById('quotaFullBadge');
+      if (maxQuota > 0) {
+        progressBar.style.width = Math.min(100, Math.round((count / maxQuota) * 100)) + '%';
+        fullBadge.classList.toggle('hidden', count < maxQuota);
+      } else {
+        progressBar.style.width = count > 0 ? '100%' : '0%';
+        fullBadge.classList.add('hidden');
+      }
+    }
+
+    function setFilter(f) {
+      activeFilter = f;
+      updateFilterTabsActiveUI();
+      renderGallery();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      renderGallery();
+    }
+
+    function resetFilters() {
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      setFilter('all');
+    }
+
+    function openLightbox(idx) {
+      currentLightboxIndex = idx;
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateLightboxContent();
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function navigateLightbox(dir) {
+      currentLightboxIndex = (currentLightboxIndex + dir + currentFilteredPhotos.length) % currentFilteredPhotos.length;
+      updateLightboxContent();
+    }
+
+    function updateLightboxContent() {
+      const p = currentFilteredPhotos[currentLightboxIndex];
+      if (!p) return;
+      document.getElementById('lbImage').src = p.fullUrl;
+      document.getElementById('lbCounter').innerText = (currentLightboxIndex + 1) + ' / ' + currentFilteredPhotos.length;
+      document.getElementById('lbFilename').innerText = p.filename;
+      syncLightboxButtonState();
+    }
+
+    function syncLightboxButtonState() {
+      const p = currentFilteredPhotos[currentLightboxIndex];
+      if (!p) return;
+      const sel = selectedFilenames.has(p.filename);
+      document.getElementById('lbHeartIcon').innerText = sel ? '♥' : '♡';
+      document.getElementById('lbSelectText').innerText = sel ? 'Terpilih' : 'Pilih Foto';
+    }
+
+    function toggleLightboxSelect() {
+      const p = currentFilteredPhotos[currentLightboxIndex];
+      if (p) togglePhotoSelection(p.filename);
+    }
+
+    function openSubmitModal() {
+      if (selectedFilenames.size === 0) return showToast('Pilih minimal 1 foto terlebih dahulu', '!');
+      const sorted = Array.from(selectedFilenames).sort();
+      document.getElementById('modalFileListPreview').innerText = sorted.join(', ');
+      document.getElementById('submitFormStep').classList.remove('hidden');
+      document.getElementById('submitSuccessStep').classList.add('hidden');
+      const modal = document.getElementById('submitModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSubmitModal() {
+      const modal = document.getElementById('submitModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function processSubmission(openWa) {
+      const clientName = document.getElementById('clientNameInput').value.trim();
+      if (!clientName) return showToast('Isi nama klien terlebih dahulu', '!');
+      const sorted = Array.from(selectedFilenames).sort();
+      const lrFormat = sorted.map(function(n) { return n.replace(/\.[^/.]+$/, ''); }).join(', ');
+      const waUrl = 'https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent('Halo Studio, pilihan foto ' + clientName + ' (' + galleryTitle + '):\n' + sorted.join('\n'));
+
+      document.getElementById('whatsappDirectLink').href = waUrl;
+      document.getElementById('displayClientName').innerText = clientName;
+      document.getElementById('lightroomOutputText').value = lrFormat;
+      document.getElementById('submitFormStep').classList.add('hidden');
+      document.getElementById('submitSuccessStep').classList.remove('hidden');
+
+      callBackend('submitSelection', [clientName, galleryTitle, activeFolderId, sorted, maxQuota]).catch(function() {});
+      if (openWa) window.open(waUrl, '_blank');
+    }
+
+    function copyTextElement(id, btn, label) {
+      const el = document.getElementById(id);
+      el.select();
+      document.execCommand('copy');
+      btn.innerText = '✓ Tersalin';
+      setTimeout(function() { btn.innerText = label; }, 2000);
+    }
+
+    // ==========================================
+    // ADMIN PANEL FUNCTIONS
+    // ==========================================
+    function openAdminView() {
+      document.getElementById('clientGalleryView').classList.add('hidden');
+      document.getElementById('adminPanelView').classList.remove('hidden');
+      window.scrollTo(0, 0);
+      if (verifiedAdminUser && verifiedAdminPass) {
+        showAdminDashboard();
+      } else {
+        document.getElementById('adminPinGate').classList.remove('hidden');
+        document.getElementById('adminDashboardContent').classList.add('hidden');
+        setTimeout(function() {
+          const passEl = document.getElementById('adminPassInput');
+          if (passEl) passEl.focus();
+        }, 100);
+      }
+    }
+
+    function closeAdminView() {
+      document.getElementById('adminPanelView').classList.add('hidden');
+      document.getElementById('clientGalleryView').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    }
+
+    function logoutAdmin() {
+      verifiedAdminUser = '';
+      verifiedAdminPass = '';
+      document.getElementById('adminUsernameInput').value = 'admin';
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('adminDashboardContent').classList.add('hidden');
+      document.getElementById('adminPinGate').classList.remove('hidden');
+    }
+
+    function verifyAdminLogin() {
+      const username = document.getElementById('adminUsernameInput').value.trim();
+      const pass = document.getElementById('adminPassInput').value.trim();
+      if (!username || !pass) return showToast('Masukkan Username dan Password', '!');
+      const btn = document.getElementById('verifyPinBtn');
+      btn.disabled = true;
+      btn.innerText = 'Memverifikasi...';
+
+      callBackend('getSubmissionHistory', [username, pass])
+        .then(function(res) {
+          btn.disabled = false;
+          btn.innerText = 'Masuk ke Admin Panel';
+          if (!res || res.status !== 'success') {
+            return showToast((res && res.message) ? res.message : 'Login gagal', '!');
+          }
+          webAppBaseUrl = SUBDOMAIN_BASE_URL;
+          verifiedAdminUser = username;
+          verifiedAdminPass = pass;
+          showAdminDashboard(res.history || []);
+          fetchAdminUsersList();
+          fetchAllProjects();
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.innerText = 'Masuk ke Admin Panel';
+          showToast('Error server: ' + err.message, '!');
+        });
+    }
+
+    function showAdminDashboard(historyData) {
+      document.getElementById('adminPinGate').classList.add('hidden');
+      document.getElementById('adminDashboardContent').classList.remove('hidden');
+      document.getElementById('loggedInUserLabel').innerText = verifiedAdminUser;
+      document.getElementById('loggedInRoleBadge').innerText = verifiedAdminRole;
+      document.getElementById('adminGdriveInput').value = activeFolderId;
+      document.getElementById('extractedFolderIdDisplay').innerText = activeFolderId || '-';
+      document.getElementById('adminGalleryTitleInput').value = galleryTitle === 'Memuat Galeri...' ? '' : galleryTitle;
+      document.getElementById('adminMaxQuotaInput').value = maxQuota;
+      document.getElementById('adminWhatsappInput').value = whatsappNumber;
+      updateShareLink(activeFolderId);
+      if (historyData) renderHistoryList(historyData);
+      if (cachedProjectsList.length > 0) renderSavedProjectsList(cachedProjectsList);
+    }
+
+    function startNewProjectForm() {
+      document.getElementById('adminGdriveInput').value = '';
+      document.getElementById('extractedFolderIdDisplay').innerText = '-';
+      document.getElementById('adminGalleryTitleInput').value = '';
+      document.getElementById('adminMaxQuotaInput').value = 0;
+      document.getElementById('clientShareLinkOutput').value = SUBDOMAIN_BASE_URL || '';
+      document.getElementById('adminGdriveInput').focus();
+      showToast('Form siap untuk project klien baru', '+');
+    }
+
+    function fetchAllProjects() {
+      if (!verifiedAdminUser) return;
+      callBackend('getAllGalleryProjects', [verifiedAdminUser, verifiedAdminPass])
+        .then(function(res) {
+          if (res && res.status === 'success') {
+            webAppBaseUrl = SUBDOMAIN_BASE_URL;
+            cachedProjectsList = res.projects || [];
+            renderSavedProjectsList(cachedProjectsList);
+          }
+        })
+        .catch(function() {});
+    }
+
+    function renderSavedProjectsList(projects) {
+      const container = document.getElementById('savedProjectsListContainer');
+      document.getElementById('projectCountBadge').innerText = '(' + projects.length + ' Project)';
+      if (!projects || projects.length === 0) {
+        container.innerHTML = '<div class="md:col-span-2 bg-[#FAF9F6] border border-[#E8E6E1] p-4 text-center text-xs text-[#757575]">Belum ada project tersimpan. Masukkan link folder GDrive di atas lalu klik Simpan Project.</div>';
+        return;
+      }
+
+      container.innerHTML = projects.map(function(proj, idx) {
+        const isCurrent = proj.folderId === activeFolderId;
+        const quotaLabel = proj.maxQuota > 0 ? proj.maxQuota + ' Foto' : 'Unlimited';
+        return '<div class="bg-[#FAF9F6] border ' + (isCurrent ? 'border-[#1A1A1A]' : 'border-[#E8E6E1]') + ' p-4 flex flex-col justify-between gap-3">' +
+          '<div>' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<strong class="font-serif text-lg text-[#1A1A1A] leading-snug">' + proj.galleryTitle + '</strong>' +
+              (isCurrent ? '<span class="bg-[#1A1A1A] text-white text-[9px] tracking-[0.14em] uppercase px-2 py-0.5 whitespace-nowrap">Aktif</span>' : '') +
+            '</div>' +
+            '<p class="text-[11px] text-[#757575] mt-1">Kuota: <strong>' + quotaLabel + '</strong> &bull; Update: ' + proj.updatedAt + '</p>' +
+            '<p class="text-[10px] font-mono text-[#757575] truncate mt-0.5">ID: ' + proj.folderId + '</p>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E8E6E1]">' +
+            '<button type="button" onclick="copyProjectLink(' + idx + ')" class="cursor-pointer bg-[#1A1A1A] text-white hover:bg-neutral-800 px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase">Copy Link Klien</button>' +
+            '<button type="button" onclick="editSavedProject(' + idx + ')" class="cursor-pointer bg-white border border-[#E8E6E1] hover:border-[#1A1A1A] px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase">Edit / Buka</button>' +
+            '<button type="button" onclick="handleDeleteProject(\'' + proj.folderId + '\')" class="cursor-pointer ml-auto text-[10px] tracking-[0.14em] uppercase text-[#D94E4E] hover:underline px-1.5 py-1">Hapus</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function copyProjectLink(idx) {
+      const proj = cachedProjectsList[idx];
+      if (!proj) return;
+      const baseUrl = SUBDOMAIN_BASE_URL;
+      const finalLink = baseUrl + '?folder=' + proj.folderId;
+      const temp = document.createElement('textarea');
+      temp.value = finalLink;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Link "' + proj.galleryTitle + '" disalin!');
+    }
+
+    function editSavedProject(idx) {
+      const proj = cachedProjectsList[idx];
+      if (!proj) return;
+      activeFolderId = proj.folderId;
+      document.getElementById('previewClientGalleryBtn').classList.remove('hidden');
+      document.getElementById('adminGdriveInput').value = proj.folderId;
+      document.getElementById('extractedFolderIdDisplay').innerText = proj.folderId;
+      document.getElementById('adminGalleryTitleInput').value = proj.galleryTitle;
+      document.getElementById('adminMaxQuotaInput').value = proj.maxQuota;
+      document.getElementById('adminWhatsappInput').value = proj.whatsappNumber || whatsappNumber;
+      updateShareLink(proj.folderId);
+      loadGalleryFromDrive(proj.folderId);
+      showToast('Project "' + proj.galleryTitle + '" dimuat');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleDeleteProject(targetFolderId) {
+      callBackend('deleteGalleryProject', [verifiedAdminUser, verifiedAdminPass, targetFolderId])
+        .then(function(res) {
+          if (!res || res.status !== 'success') return showToast(res.message, '!');
+          cachedProjectsList = res.projects || [];
+          renderSavedProjectsList(cachedProjectsList);
+          showToast('Project dihapus dari daftar');
+        })
+        .catch(function() {});
+    }
+
+    function fetchAdminUsersList() {
+      if (!verifiedAdminUser) return;
+      callBackend('getAdminUsersList', [verifiedAdminUser, verifiedAdminPass])
+        .then(function(res) {
+          if (res && res.status === 'success') {
+            if (res.currentUser && res.currentUser.role) {
+              verifiedAdminRole = res.currentUser.role;
+              document.getElementById('loggedInRoleBadge').innerText = verifiedAdminRole;
+            }
+            renderAdminUsersList(res.users || []);
+          }
+        })
+        .catch(function() {});
+    }
+
+    function renderAdminUsersList(users) {
+      const container = document.getElementById('adminUsersListContainer');
+      document.getElementById('adminUserCountBadge').innerText = users.length + ' Akun';
+      container.innerHTML = users.map(function(u) {
+        const isCurrent = u.username.toLowerCase() === verifiedAdminUser.toLowerCase();
+        return '<div class="px-4 py-3 flex items-center justify-between gap-3 bg-white">' +
+          '<div>' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="font-mono text-xs font-semibold text-[#1A1A1A]">' + u.username + '</span>' +
+              '<span class="text-[10px] uppercase tracking-wider px-2 py-0.5 bg-[#FAF9F6] border border-[#E8E6E1] text-[#757575]">' + u.role + '</span>' +
+              (isCurrent ? '<span class="text-[10px] uppercase tracking-wider px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200">Sedang Aktif</span>' : '') +
+            '</div>' +
+            '<p class="text-[10px] text-[#757575] mt-0.5">Terdaftar: ' + (u.createdAt || '-') + '</p>' +
+          '</div>' +
+          (!isCurrent ? '<button type="button" onclick="handleDeleteAdminUser(\'' + u.username + '\')" class="cursor-pointer text-[10px] tracking-[0.14em] uppercase text-[#D94E4E] hover:underline px-2 py-1">Hapus</button>' : '') +
+        '</div>';
+      }).join('');
+    }
+
+    function handleAddAdminUser() {
+      const newUser = document.getElementById('newAdminUsernameInput').value.trim();
+      const newPass = document.getElementById('newAdminPasswordInput').value.trim();
+      const newRole = document.getElementById('newAdminRoleInput').value;
+      if (newUser.length < 3) return showToast('Username minimal 3 karakter', '!');
+      if (newPass.length < 4) return showToast('Password minimal 4 karakter', '!');
+
+      const btn = document.getElementById('addUserBtn');
+      btn.disabled = true;
+      btn.innerText = 'Menambahkan...';
+      callBackend('addAdminUser', [verifiedAdminUser, verifiedAdminPass, newUser, newPass, newRole])
+        .then(function(res) {
+          btn.disabled = false;
+          btn.innerText = '+ Tambahkan User';
+          if (!res || res.status !== 'success') return showToast(res.message, '!');
+          document.getElementById('newAdminUsernameInput').value = '';
+          document.getElementById('newAdminPasswordInput').value = '';
+          renderAdminUsersList(res.users || []);
+          showToast('User "' + newUser + '" berhasil ditambahkan');
+        })
+        .catch(function() {
+          btn.disabled = false;
+          btn.innerText = '+ Tambahkan User';
+        });
+    }
+
+    function handleChangePassword() {
+      const oldPass = document.getElementById('oldPasswordInput').value.trim();
+      const newPass = document.getElementById('newPasswordInput').value.trim();
+      const confirmPass = document.getElementById('confirmPasswordInput').value.trim();
+      if (!oldPass || !newPass) return showToast('Lengkapi form password lama dan baru', '!');
+      if (newPass.length < 4) return showToast('Password baru minimal 4 karakter', '!');
+      if (newPass !== confirmPass) return showToast('Konfirmasi password baru tidak cocok', '!');
+
+      const btn = document.getElementById('changePassBtn');
+      btn.disabled = true;
+      btn.innerText = 'Memperbarui...';
+      callBackend('changeAdminPassword', [verifiedAdminUser, oldPass, newPass])
+        .then(function(res) {
+          btn.disabled = false;
+          btn.innerText = 'Perbarui Password';
+          if (!res || res.status !== 'success') return showToast(res.message, '!');
+          verifiedAdminPass = newPass;
+          document.getElementById('oldPasswordInput').value = '';
+          document.getElementById('newPasswordInput').value = '';
+          document.getElementById('confirmPasswordInput').value = '';
+          showToast(res.message || 'Password berhasil diperbarui');
+        })
+        .catch(function() {
+          btn.disabled = false;
+          btn.innerText = 'Perbarui Password';
+        });
+    }
+
+    function handleDeleteAdminUser(targetUsername) {
+      callBackend('deleteAdminUser', [verifiedAdminUser, verifiedAdminPass, targetUsername])
+        .then(function(res) {
+          if (!res || res.status !== 'success') return showToast(res.message, '!');
+          renderAdminUsersList(res.users || []);
+          showToast('User "' + targetUsername + '" dihapus');
+        })
+        .catch(function() {});
+    }
+
+    function setQuotaPreset(val) {
+      document.getElementById('adminMaxQuotaInput').value = val;
+      showToast(val === 0 ? 'Preset kuota: Unlimited' : 'Preset kuota: ' + val + ' foto');
+    }
+
+    function handleGdriveInputChange(val) {
+      const extracted = extractFolderId(val);
+      document.getElementById('extractedFolderIdDisplay').innerText = extracted || '-';
+      updateShareLink(extracted || activeFolderId);
+    }
+
+    function updateShareLink(folderId) {
+      const baseUrl = SUBDOMAIN_BASE_URL;
+      document.getElementById('clientShareLinkOutput').value = folderId ? baseUrl + '?folder=' + folderId : baseUrl;
+    }
+
+    function copyShareLink() {
+      const input = document.getElementById('clientShareLinkOutput');
+      const currentFolder = extractFolderId(document.getElementById('adminGdriveInput').value) || activeFolderId;
+      updateShareLink(currentFolder);
+      if (!currentFolder) {
+        return showToast('Masukkan link folder Google Drive terlebih dahulu sebelum menyalin link', '!');
+      }
+      input.select();
+      document.execCommand('copy');
+      showToast('Link galeri klien berhasil disalin!');
+    }
+
+    function saveAdminSettings() {
+      const folderInput = document.getElementById('adminGdriveInput').value.trim();
+      const titleInput = document.getElementById('adminGalleryTitleInput').value.trim();
+      const quotaInput = Math.max(0, parseInt(document.getElementById('adminMaxQuotaInput').value, 10) || 0);
+      const waInput = document.getElementById('adminWhatsappInput').value.trim();
+
+      const extracted = extractFolderId(folderInput);
+      if (!extracted) return showToast('Masukkan link atau ID folder Google Drive yang valid', '!');
+
+      const btn = document.getElementById('saveAdminBtn');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan...';
+      callBackend('saveGalleryConfig', [verifiedAdminUser, verifiedAdminPass, folderInput, titleInput, quotaInput, waInput])
+        .then(function(res) {
+          btn.disabled = false;
+          btn.innerText = 'Simpan Project';
+          if (!res || res.status !== 'success') return showToast(res.message, '!');
+          webAppBaseUrl = SUBDOMAIN_BASE_URL;
+          activeFolderId = res.config.folderId;
+          document.getElementById('previewClientGalleryBtn').classList.remove('hidden');
+          updateShareLink(res.config.folderId);
+          showToast('Project tersimpan di Google Sheets!');
+          loadGalleryFromDrive(res.config.folderId);
+          fetchAllProjects();
+        })
+        .catch(function() {
+          btn.disabled = false;
+          btn.innerText = 'Simpan Project';
+        });
+    }
+
+    function loadAdminHistory() {
+      callBackend('getSubmissionHistory', [verifiedAdminUser, verifiedAdminPass])
+        .then(function(res) {
+          if (res && res.status === 'success') renderHistoryList(res.history || []);
+        })
+        .catch(function() {});
+    }
+
+    function renderHistoryList(list) {
+      cachedSubmissionHistory = list || [];
+      const container = document.getElementById('submissionHistoryList');
+      const filterEl = document.getElementById('historyStatusFilter');
+      const selectedStatusFilter = filterEl ? filterEl.value : 'ALL';
+
+      const filteredList = cachedSubmissionHistory.filter(function(item) {
+        if (selectedStatusFilter === 'ALL') return true;
+        return (item.productionStatus || 'Sortir').toLowerCase() === selectedStatusFilter.toLowerCase();
+      });
+
+      if (!filteredList || filteredList.length === 0) {
+        container.innerHTML = '<div class="bg-[#FAF9F6] border border-[#E8E6E1] p-6 text-center text-xs text-[#757575] uppercase">Belum ada kiriman pilihan klien pada filter ini.</div>';
+        return;
+      }
+
+      const statusOptions = ['Sortir', 'Edited', 'Finished', 'Uploaded', 'Archived'];
+      const statusBadgeColors = {
+        'Sortir': 'bg-amber-50 text-amber-800 border-amber-300',
+        'Edited': 'bg-sky-50 text-sky-800 border-sky-300',
+        'Finished': 'bg-indigo-50 text-indigo-800 border-indigo-300',
+        'Uploaded': 'bg-emerald-50 text-emerald-800 border-emerald-300',
+        'Archived': 'bg-neutral-200 text-neutral-700 border-neutral-400'
+      };
+
+      container.innerHTML = filteredList.map(function(item) {
+        const realIdx = cachedSubmissionHistory.indexOf(item);
+        const currentStatus = item.productionStatus || 'Sortir';
+        const badgeStyle = statusBadgeColors[currentStatus] || statusBadgeColors['Sortir'];
+
+        const statusButtonsHtml = statusOptions.map(function(st) {
+          const isActive = currentStatus.toLowerCase() === st.toLowerCase();
+          return '<button type="button" onclick="quickChangeSubmissionStatus(' + realIdx + ', \'' + st + '\')" class="cursor-pointer px-2.5 py-1 text-[10px] tracking-[0.12em] uppercase border transition-colors ' +
+            (isActive
+              ? 'bg-[#1A1A1A] text-white border-[#1A1A1A] font-semibold'
+              : 'bg-white text-[#757575] border-[#E8E6E1] hover:border-[#1A1A1A] hover:text-[#1A1A1A]') + '">' +
+            (isActive ? '✓ ' : '') + st +
+          '</button>';
+        }).join('');
+
+        return '<div class="bg-[#FAF9F6] border border-[#E8E6E1] p-4 sm:p-5">' +
+          '<div class="flex flex-wrap items-start justify-between gap-3 pb-3 mb-3 border-b border-[#E8E6E1]">' +
+            '<div>' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<strong class="font-serif text-xl text-[#1A1A1A]">' + item.clientName + '</strong>' +
+                '<span class="bg-[#1A1A1A] text-white text-[10px] px-2 py-0.5 uppercase">' + item.count + ' Foto</span>' +
+                '<span class="border px-2 py-0.5 text-[10px] tracking-[0.14em] uppercase font-semibold ' + badgeStyle + '">' + currentStatus + '</span>' +
+              '</div>' +
+              '<p class="text-[11px] text-[#757575] mt-0.5">' + item.galleryTitle + ' &bull; ' + item.timestamp + '</p>' +
+              (item.editorNote ? '<p class="text-[11px] text-[#1A1A1A] bg-white border border-[#E8E6E1] px-2.5 py-1 mt-1.5 inline-block"><strong>Catatan:</strong> ' + item.editorNote + '</p>' : '') +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<button type="button" onclick="openEditSubmissionModal(' + realIdx + ')" class="cursor-pointer bg-[#B89758] hover:opacity-90 text-white px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-opacity">✎ Edit</button>' +
+              '<button type="button" onclick="copyHistoryItem(' + realIdx + ', false)" class="cursor-pointer bg-white hover:bg-[#1A1A1A] hover:text-white border border-[#E8E6E1] px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">Copy Lightroom</button>' +
+              '<button type="button" onclick="copyHistoryItem(' + realIdx + ', true)" class="cursor-pointer bg-white hover:bg-[#1A1A1A] hover:text-white border border-[#E8E6E1] px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">Copy List</button>' +
+              '<button type="button" onclick="downloadHistoryTxt(' + realIdx + ')" class="cursor-pointer bg-white hover:bg-[#1A1A1A] hover:text-white border border-[#E8E6E1] px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">↓ Download TXT</button>' +
+              '<button type="button" onclick="sendHistoryWhatsApp(' + realIdx + ')" class="cursor-pointer bg-[#1F8E4D] hover:opacity-90 text-white px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-opacity">Kirim WhatsApp</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="flex flex-wrap items-center gap-1.5 mb-3">' +
+            '<span class="text-[10px] tracking-[0.14em] uppercase text-[#757575] mr-1">Check Status:</span>' +
+            statusButtonsHtml +
+          '</div>' +
+
+          '<div class="bg-white border border-[#E8E6E1] p-3 font-mono text-[11px] text-[#1A1A1A] break-all">' + item.lightroomString + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function quickChangeSubmissionStatus(idx, newStatus) {
+      const item = cachedSubmissionHistory[idx];
+      if (!item) return;
+      showToast('Mengubah status ke ' + newStatus + '...', '↻');
+      callBackend('updateSubmissionEntry', [verifiedAdminUser, verifiedAdminPass, item.rowIndex, item.clientName, null, newStatus, item.editorNote])
+        .then(function(res) {
+          if (!res || res.status !== 'success') {
+            return showToast((res && res.message) ? res.message : 'Gagal memperbarui status', '!');
+          }
+          renderHistoryList(res.history || []);
+          showToast('Status ' + item.clientName + ' diubah menjadi ' + newStatus);
+        })
+        .catch(function() {});
+    }
+
+    function openEditSubmissionModal(idx) {
+      const item = cachedSubmissionHistory[idx];
+      if (!item) return;
+      document.getElementById('editSubRowIndex').value = item.rowIndex;
+      document.getElementById('editSubClientName').value = item.clientName || '';
+      document.getElementById('editSubStatus').value = item.productionStatus || 'Sortir';
+      document.getElementById('editSubFilesList').value = item.lightroomString || item.lineByLineString || '';
+      document.getElementById('editSubNote').value = item.editorNote || '';
+
+      const modal = document.getElementById('editSubmissionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditSubmissionModal() {
+      const modal = document.getElementById('editSubmissionModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveEditedSubmission() {
+      const rowIndex = document.getElementById('editSubRowIndex').value;
+      const clientName = document.getElementById('editSubClientName').value.trim();
+      const status = document.getElementById('editSubStatus').value;
+      const filesRaw = document.getElementById('editSubFilesList').value.trim();
+      const note = document.getElementById('editSubNote').value.trim();
+
+      if (!clientName) return showToast('Nama klien tidak boleh kosong', '!');
+      if (!filesRaw) return showToast('Daftar file tidak boleh kosong', '!');
+
+      const btn = document.getElementById('saveEditSubBtn');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan...';
+
+      callBackend('updateSubmissionEntry', [verifiedAdminUser, verifiedAdminPass, rowIndex, clientName, filesRaw, status, note])
+        .then(function(res) {
+          btn.disabled = false;
+          btn.innerText = 'Simpan Perubahan';
+          if (!res || res.status !== 'success') {
+            return showToast((res && res.message) ? res.message : 'Gagal menyimpan perubahan', '!');
+          }
+          closeEditSubmissionModal();
+          renderHistoryList(res.history || []);
+          showToast('Data submission berhasil diperbarui!');
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.innerText = 'Simpan Perubahan';
+          showToast('Error: ' + err.message, '!');
+        });
+    }
+
+    function copyHistoryItem(idx, isLineFormat) {
+      const item = cachedSubmissionHistory[idx];
+      if (!item) return;
+      const textToCopy = isLineFormat ? (item.lineByLineString || item.lightroomString) : item.lightroomString;
+      const temp = document.createElement('textarea');
+      temp.value = textToCopy;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(isLineFormat ? 'Daftar file per baris disalin!' : 'Format Lightroom Classic disalin!');
+    }
+
+    function downloadHistoryTxt(idx) {
+      const item = cachedSubmissionHistory[idx];
+      if (!item) return;
+      const content = [
+        '=== DAFTAR PILIHAN FOTO EDITING ===',
+        'Klien      : ' + item.clientName,
+        'Galeri     : ' + item.galleryTitle,
+        'Waktu      : ' + item.timestamp,
+        'Total Foto : ' + item.count,
+        '',
+        '--- FORMAT LIGHTROOM CLASSIC (COPY-PASTE KE FILTER) ---',
+        item.lightroomString,
+        '',
+        '--- DAFTAR NAMA FILE LENGKAP ---',
+        item.lineByLineString || item.lightroomString
+      ].join('\n');
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = String(item.clientName || 'klien').replace(/[^a-zA-Z0-9_-]/g, '_');
+      a.href = url;
+      a.download = 'Pilihan_Foto_' + safeName + '.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File TXT berhasil diunduh');
+    }
+
+    function downloadAllSubmissionsCsv() {
+      if (!cachedSubmissionHistory || cachedSubmissionHistory.length === 0) {
+        return showToast('Belum ada data riwayat untuk diunduh', '!');
+      }
+      const rows = [['Waktu Kirim', 'Nama Klien', 'Galeri', 'Total Foto', 'Format Lightroom']];
+      cachedSubmissionHistory.forEach(function(item) {
+        rows.push([
+          '"' + String(item.timestamp || '').replace(/"/g, '""') + '"',
+          '"' + String(item.clientName || '').replace(/"/g, '""') + '"',
+          '"' + String(item.galleryTitle || '').replace(/"/g, '""') + '"',
+          '"' + String(item.count || '') + '"',
+          '"' + String(item.lightroomString || '').replace(/"/g, '""') + '"'
+        ]);
+      });
+      const csvContent = rows.map(function(r) { return r.join(','); }).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Rekap_Pilihan_Foto_Klien.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Rekap CSV berhasil diunduh');
+    }
+
+    function sendHistoryWhatsApp(idx) {
+      const item = cachedSubmissionHistory[idx];
+      if (!item) return;
+      const cleanPhone = String(whatsappNumber || '6281234567890').replace(/[^0-9]/g, '');
+      const message = [
+        '*REKAP PILIHAN FOTO EDITING*',
+        'Klien: ' + item.clientName,
+        'Galeri: ' + item.galleryTitle,
+        'Total: ' + item.count + ' Foto',
+        '',
+        '*Daftar File:*',
+        item.lineByLineString || item.lightroomString
+      ].join('\n');
+      const waUrl = 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(message);
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+  </script>
+</body>
+</html>
