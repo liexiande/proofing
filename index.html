@@ -69,9 +69,8 @@
           Masuk ke Galeri Saya
         </button>
 
-        <div class="mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-[10px] tracking-[0.16em] uppercase text-neutral-500">
+        <div class="mt-6 pt-5 border-t border-white/10 flex items-center justify-center text-[10px] tracking-[0.16em] uppercase text-neutral-500">
           <span>by @LIEXIANDE</span>
-          <button type="button" onclick="openAdminView()" class="cursor-pointer text-neutral-400 hover:text-[#E2C275] transition-colors">Admin Login →</button>
         </div>
       </div>
     </div>
@@ -1446,6 +1445,49 @@
           }
         })
         .catch(function() {});
+    }
+
+    function handleAddClientUser() {
+      const folderId = document.getElementById('newClientProjectSelect').value.trim();
+      const displayName = document.getElementById('newClientDisplayNameInput').value.trim();
+      const username = document.getElementById('newClientUsernameInput').value.trim();
+      const password = document.getElementById('newClientPasswordInput').value.trim();
+
+      if (!folderId) return showToast('Pilih Project / Galeri Klien terlebih dahulu', '!');
+      if (!displayName) return showToast('Nama tampilan klien wajib diisi', '!');
+      if (username.length < 3) return showToast('Username minimal 3 karakter', '!');
+      if (password.length < 4) return showToast('Password minimal 4 karakter', '!');
+
+      const btn = document.getElementById('addClientUserBtn');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan...';
+
+      callBackend('addClientUser', [
+        verifiedAdminUser,
+        verifiedAdminPass,
+        folderId,
+        displayName,
+        username,
+        password
+      ])
+        .then(function(res) {
+          btn.disabled = false;
+          btn.innerText = '+ Simpan Akun Klien';
+          if (!res || res.status !== 'success') {
+            return showToast((res && res.message) ? res.message : 'Gagal menyimpan akun klien', '!');
+          }
+          document.getElementById('newClientDisplayNameInput').value = '';
+          document.getElementById('newClientUsernameInput').value = '';
+          document.getElementById('newClientPasswordInput').value = '';
+          cachedClientUsersList = res.clients || [];
+          renderClientUsersList(cachedClientUsersList);
+          showToast('Akun klien "' + displayName + '" berhasil disimpan!');
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.innerText = '+ Simpan Akun Klien';
+          showToast('Gagal menyimpan akun klien: ' + err.message, '!');
+        });
     }
 
     function renderClientUsersList(clients) {
