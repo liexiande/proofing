@@ -423,10 +423,14 @@
       <section class="bg-[#121215] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-white/10">
           <div>
-            <p class="text-[10px] tracking-[0.24em] uppercase text-[#E2C275] font-medium">LOG EDITOR</p>
-            <h2 class="font-serif text-2xl sm:text-3xl text-white">Riwayat Submission Klien</h2>
+            <p class="text-[10px] tracking-[0.24em] uppercase text-[#E2C275] font-medium">LOG EDITOR &amp; ARSIP</p>
+            <div class="flex items-center gap-2.5">
+              <h2 class="font-serif text-2xl sm:text-3xl text-white">Riwayat Submission Klien</h2>
+              <span id="historyTotalBadge" class="text-[11px] bg-white/[0.06] border border-white/10 text-neutral-300 rounded-full px-2.5 py-0.5">0 Data</span>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="historySearchInput" oninput="renderHistoryList(cachedSubmissionHistory)" placeholder="Cari klien / file..." class="w-40 sm:w-48 bg-[#18181C] border border-white/15 focus:border-[#E2C275] text-white placeholder:text-neutral-500 rounded-lg px-3 py-1.5 text-xs outline-none">
             <select id="historyStatusFilter" onchange="renderHistoryList(cachedSubmissionHistory)" class="bg-[#18181C] border border-white/15 focus:border-[#E2C275] text-white rounded-lg px-3 py-1.5 text-[11px] uppercase tracking-wider outline-none">
               <option value="ALL">Semua Status</option>
               <option value="Sortir">Sortir</option>
@@ -435,10 +439,23 @@
               <option value="Uploaded">Uploaded</option>
               <option value="Archived">Archived</option>
             </select>
-            <button type="button" onclick="downloadAllSubmissionsCsv()" class="cursor-pointer text-[11px] tracking-[0.14em] uppercase bg-white/[0.05] text-neutral-200 border border-white/15 rounded-lg px-3 py-1.5 hover:border-[#E2C275] hover:text-[#E2C275] transition-colors">↓ Export Semua (CSV)</button>
+            <button type="button" onclick="downloadAllSubmissionsCsv()" class="cursor-pointer text-[11px] tracking-[0.14em] uppercase bg-white/[0.05] text-neutral-200 border border-white/15 rounded-lg px-3 py-1.5 hover:border-[#E2C275] hover:text-[#E2C275] transition-colors">↓ Export (CSV)</button>
             <button type="button" onclick="loadAdminHistory()" class="cursor-pointer text-[11px] tracking-[0.14em] uppercase border border-white/15 text-neutral-200 rounded-lg px-3 py-1.5 hover:border-[#E2C275] hover:text-[#E2C275] transition-colors">↻ Refresh</button>
           </div>
         </div>
+
+        <!-- Toolbar Aksi Kelola Massal -->
+        <div id="historyBulkToolbar" class="hidden mb-4 bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none text-neutral-300">
+            <input type="checkbox" id="historySelectAllCheckbox" onchange="toggleSelectAllHistory(this.checked)" class="rounded border-white/25 bg-black/40 text-[#E2C275] focus:ring-0">
+            <span>Pilih Semua di Tampilan (<span id="historySelectedCountText" class="text-white font-semibold">0</span> dipilih)</span>
+          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="bulkArchiveBtn" onclick="bulkUpdateSelectedSubmissions('Archived')" class="hidden cursor-pointer bg-white/[0.06] hover:bg-white hover:text-black text-neutral-200 border border-white/15 rounded-lg px-3 py-1 text-[10px] tracking-[0.14em] uppercase transition-colors">Arsipkan Terpilih</button>
+            <button type="button" id="bulkDeleteBtn" onclick="openDeleteSubmissionConfirm(null, true)" class="hidden cursor-pointer bg-rose-500/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 rounded-lg px-3 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors">🗑 Hapus Terpilih</button>
+          </div>
+        </div>
+
         <div id="submissionHistoryList" class="space-y-4"></div>
       </section>
     </div>
@@ -506,9 +523,15 @@
 
       <input type="hidden" id="editSubRowIndex">
       <div class="space-y-4">
-        <div>
-          <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 mb-1.5 font-medium">Nama Klien</label>
-          <input type="text" id="editSubClientName" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white rounded-lg px-3.5 py-2.5 text-sm outline-none">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 mb-1.5 font-medium">Nama Klien</label>
+            <input type="text" id="editSubClientName" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white rounded-lg px-3.5 py-2.5 text-sm outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 mb-1.5 font-medium">Nama Galeri / Project</label>
+            <input type="text" id="editSubGalleryTitle" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white rounded-lg px-3.5 py-2.5 text-sm outline-none">
+          </div>
         </div>
 
         <div>
@@ -523,8 +546,11 @@
         </div>
 
         <div>
-          <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 mb-1.5 font-medium">Daftar File Terpilih (Pisahkan dengan koma atau baris baru)</label>
-          <textarea id="editSubFilesList" rows="4" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white rounded-lg p-3 text-xs font-mono outline-none"></textarea>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 font-medium">Daftar File Terpilih (Pisahkan koma / baris baru)</label>
+            <span id="editSubFileCounter" class="text-[10px] font-mono text-[#E2C275]">0 file</span>
+          </div>
+          <textarea id="editSubFilesList" oninput="updateEditModalFileCounter()" rows="4" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white rounded-lg p-3 text-xs font-mono outline-none"></textarea>
         </div>
 
         <div>
@@ -533,9 +559,27 @@
         </div>
       </div>
 
-      <div class="mt-6 flex justify-end gap-3">
-        <button type="button" onclick="closeEditSubmissionModal()" class="cursor-pointer px-5 py-2.5 border border-white/15 rounded-lg text-xs uppercase text-neutral-300 hover:text-white">Batal</button>
-        <button type="button" id="saveEditSubBtn" onclick="saveEditedSubmission()" class="cursor-pointer px-6 py-2.5 bg-white text-black hover:bg-[#E2C275] rounded-lg text-xs font-semibold tracking-[0.16em] uppercase transition-colors">Simpan Perubahan</button>
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+        <button type="button" onclick="deleteFromEditModal()" class="cursor-pointer px-4 py-2.5 bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 rounded-lg text-xs font-medium tracking-[0.12em] uppercase transition-colors">🗑 Hapus Data</button>
+        <div class="flex items-center gap-2.5 ml-auto">
+          <button type="button" onclick="closeEditSubmissionModal()" class="cursor-pointer px-5 py-2.5 border border-white/15 rounded-lg text-xs uppercase text-neutral-300 hover:text-white">Batal</button>
+          <button type="button" id="saveEditSubBtn" onclick="saveEditedSubmission()" class="cursor-pointer px-6 py-2.5 bg-white text-black hover:bg-[#E2C275] rounded-lg text-xs font-semibold tracking-[0.16em] uppercase transition-colors">Simpan Perubahan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE SUBMISSION CONFIRMATION MODAL (ADMIN) -->
+  <div id="deleteSubmissionModal" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="bg-[#121215] text-white w-full max-w-md border border-white/15 rounded-2xl p-6 sm:p-7 relative shadow-2xl">
+      <p class="text-[10px] tracking-[0.25em] uppercase text-rose-400 font-semibold mb-1">KONFIRMASI PENGHAPUSAN</p>
+      <h3 class="font-serif text-2xl text-white mb-2">Hapus Riwayat Submission?</h3>
+      <p id="deleteSubConfirmMessage" class="text-xs text-neutral-300 leading-relaxed mb-6">
+        Data riwayat pilihan klien ini akan dihapus permanen dari log studio.
+      </p>
+      <div class="flex justify-end gap-2.5">
+        <button type="button" onclick="closeDeleteSubmissionModal()" class="cursor-pointer px-4 py-2.5 border border-white/15 rounded-lg text-xs uppercase text-neutral-300 hover:text-white">Batal</button>
+        <button type="button" id="confirmDeleteSubBtn" onclick="executeDeleteSubmission()" class="cursor-pointer px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-semibold tracking-[0.14em] uppercase transition-colors">Ya, Hapus Permanen</button>
       </div>
     </div>
   </div>
@@ -634,6 +678,8 @@
     let verifiedAdminPass = '';
     let verifiedAdminRole = 'Owner';
     let cachedSubmissionHistory = [];
+    let selectedSubmissionRows = new Set();
+    let pendingDeleteRows = [];
     let cachedProjectsList = [];
     let cachedClientUsersList = [];
 
@@ -1768,24 +1814,109 @@
     function loadAdminHistory() {
       callBackend('getSubmissionHistory', [verifiedAdminUser, verifiedAdminPass])
         .then(function(res) {
-          if (res && res.status === 'success') renderHistoryList(res.history || []);
+          if (res && res.status === 'success') {
+            selectedSubmissionRows.clear();
+            renderHistoryList(res.history || []);
+          }
         })
         .catch(function() {});
+    }
+
+    function updateHistoryBulkToolbar(visibleList) {
+      const toolbar = document.getElementById('historyBulkToolbar');
+      const selectAllCb = document.getElementById('historySelectAllCheckbox');
+      const countText = document.getElementById('historySelectedCountText');
+      const bulkArchiveBtn = document.getElementById('bulkArchiveBtn');
+      const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+
+      if (!visibleList || visibleList.length === 0) {
+        toolbar.classList.add('hidden');
+        return;
+      }
+      toolbar.classList.remove('hidden');
+
+      const validRowSet = new Set(cachedSubmissionHistory.map(function(it) { return Number(it.rowIndex); }));
+      selectedSubmissionRows.forEach(function(r) {
+        if (!validRowSet.has(Number(r))) selectedSubmissionRows.delete(r);
+      });
+
+      const selectedCount = selectedSubmissionRows.size;
+      countText.innerText = selectedCount;
+
+      const allVisibleSelected = visibleList.length > 0 && visibleList.every(function(it) {
+        return selectedSubmissionRows.has(Number(it.rowIndex));
+      });
+      selectAllCb.checked = allVisibleSelected;
+
+      bulkArchiveBtn.classList.toggle('hidden', selectedCount === 0);
+      bulkDeleteBtn.classList.toggle('hidden', selectedCount === 0);
+    }
+
+    function toggleHistoryRowSelect(rowIndex, isChecked) {
+      const r = Number(rowIndex);
+      if (isChecked) {
+        selectedSubmissionRows.add(r);
+      } else {
+        selectedSubmissionRows.delete(r);
+      }
+      renderHistoryList(cachedSubmissionHistory);
+    }
+
+    function toggleSelectAllHistory(isChecked) {
+      const filterEl = document.getElementById('historyStatusFilter');
+      const searchEl = document.getElementById('historySearchInput');
+      const selectedStatusFilter = filterEl ? filterEl.value : 'ALL';
+      const keyword = searchEl ? searchEl.value.trim().toLowerCase() : '';
+
+      const visibleList = cachedSubmissionHistory.filter(function(item) {
+        const matchStatus = selectedStatusFilter === 'ALL' || (item.productionStatus || 'Sortir').toLowerCase() === selectedStatusFilter.toLowerCase();
+        const matchKeyword = !keyword ||
+          String(item.clientName || '').toLowerCase().indexOf(keyword) !== -1 ||
+          String(item.galleryTitle || '').toLowerCase().indexOf(keyword) !== -1 ||
+          String(item.lightroomString || '').toLowerCase().indexOf(keyword) !== -1;
+        return matchStatus && matchKeyword;
+      });
+
+      visibleList.forEach(function(item) {
+        const r = Number(item.rowIndex);
+        if (isChecked) {
+          selectedSubmissionRows.add(r);
+        } else {
+          selectedSubmissionRows.delete(r);
+        }
+      });
+      renderHistoryList(cachedSubmissionHistory);
     }
 
     function renderHistoryList(list) {
       cachedSubmissionHistory = list || [];
       const container = document.getElementById('submissionHistoryList');
       const filterEl = document.getElementById('historyStatusFilter');
+      const searchEl = document.getElementById('historySearchInput');
+      const totalBadge = document.getElementById('historyTotalBadge');
+
       const selectedStatusFilter = filterEl ? filterEl.value : 'ALL';
+      const keyword = searchEl ? searchEl.value.trim().toLowerCase() : '';
 
       const filteredList = cachedSubmissionHistory.filter(function(item) {
-        if (selectedStatusFilter === 'ALL') return true;
-        return (item.productionStatus || 'Sortir').toLowerCase() === selectedStatusFilter.toLowerCase();
+        const matchStatus = selectedStatusFilter === 'ALL' ||
+          (item.productionStatus || 'Sortir').toLowerCase() === selectedStatusFilter.toLowerCase();
+        const matchKeyword = !keyword ||
+          String(item.clientName || '').toLowerCase().indexOf(keyword) !== -1 ||
+          String(item.galleryTitle || '').toLowerCase().indexOf(keyword) !== -1 ||
+          String(item.lightroomString || '').toLowerCase().indexOf(keyword) !== -1 ||
+          String(item.editorNote || '').toLowerCase().indexOf(keyword) !== -1;
+        return matchStatus && matchKeyword;
       });
 
+      if (totalBadge) {
+        totalBadge.innerText = filteredList.length + ' / ' + cachedSubmissionHistory.length + ' Data';
+      }
+
+      updateHistoryBulkToolbar(filteredList);
+
       if (!filteredList || filteredList.length === 0) {
-        container.innerHTML = '<div class="bg-white/[0.03] border border-white/10 rounded-xl p-6 text-center text-xs text-neutral-400 uppercase">Belum ada kiriman pilihan klien pada filter ini.</div>';
+        container.innerHTML = '<div class="bg-white/[0.03] border border-white/10 rounded-xl p-6 text-center text-xs text-neutral-400 uppercase">Tidak ada riwayat submission klien pada filter / pencarian ini.</div>';
         return;
       }
 
@@ -1800,6 +1931,8 @@
 
       container.innerHTML = filteredList.map(function(item) {
         const realIdx = cachedSubmissionHistory.indexOf(item);
+        const rowNum = Number(item.rowIndex);
+        const isRowChecked = selectedSubmissionRows.has(rowNum);
         const currentStatus = item.productionStatus || 'Sortir';
         const badgeStyle = statusBadgeColors[currentStatus] || statusBadgeColors['Sortir'];
 
@@ -1813,23 +1946,27 @@
           '</button>';
         }).join('');
 
-        return '<div class="bg-white/[0.03] border border-white/10 rounded-xl p-4 sm:p-5">' +
+        return '<div class="bg-white/[0.03] border ' + (isRowChecked ? 'border-[#E2C275]/70 ring-1 ring-[#E2C275]/25' : 'border-white/10') + ' rounded-xl p-4 sm:p-5 transition-all">' +
           '<div class="flex flex-wrap items-start justify-between gap-3 pb-3 mb-3 border-b border-white/10">' +
-            '<div>' +
-              '<div class="flex flex-wrap items-center gap-2">' +
-                '<strong class="font-serif text-xl text-white">' + item.clientName + '</strong>' +
-                '<span class="bg-white/10 text-white text-[10px] px-2.5 py-0.5 rounded-full uppercase">' + item.count + ' Foto</span>' +
-                '<span class="border rounded-full px-2.5 py-0.5 text-[10px] tracking-[0.14em] uppercase font-semibold ' + badgeStyle + '">' + currentStatus + '</span>' +
+            '<div class="flex items-start gap-3">' +
+              '<input type="checkbox" ' + (isRowChecked ? 'checked' : '') + ' onchange="toggleHistoryRowSelect(' + rowNum + ', this.checked)" title="Pilih submission ini" class="mt-1.5 rounded border-white/25 bg-black/40 text-[#E2C275] focus:ring-0 cursor-pointer">' +
+              '<div>' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<strong class="font-serif text-xl text-white">' + item.clientName + '</strong>' +
+                  '<span class="bg-white/10 text-white text-[10px] px-2.5 py-0.5 rounded-full uppercase">' + item.count + ' Foto</span>' +
+                  '<span class="border rounded-full px-2.5 py-0.5 text-[10px] tracking-[0.14em] uppercase font-semibold ' + badgeStyle + '">' + currentStatus + '</span>' +
+                '</div>' +
+                '<p class="text-[11px] text-neutral-400 mt-1">' + item.galleryTitle + ' &bull; ' + item.timestamp + '</p>' +
+                (item.editorNote ? '<p class="text-[11px] text-neutral-200 bg-black/40 border border-white/10 rounded-lg px-2.5 py-1 mt-1.5 inline-block"><strong class="text-[#E2C275]">Catatan:</strong> ' + item.editorNote + '</p>' : '') +
               '</div>' +
-              '<p class="text-[11px] text-neutral-400 mt-1">' + item.galleryTitle + ' &bull; ' + item.timestamp + '</p>' +
-              (item.editorNote ? '<p class="text-[11px] text-neutral-200 bg-black/40 border border-white/10 rounded-lg px-2.5 py-1 mt-1.5 inline-block"><strong class="text-[#E2C275]">Catatan:</strong> ' + item.editorNote + '</p>' : '') +
             '</div>' +
             '<div class="flex flex-wrap items-center gap-2">' +
               '<button type="button" onclick="openEditSubmissionModal(' + realIdx + ')" class="cursor-pointer bg-[#E2C275] hover:opacity-90 text-black rounded-lg px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] uppercase transition-opacity">✎ Edit</button>' +
               '<button type="button" onclick="copyHistoryItem(' + realIdx + ', false)" class="cursor-pointer bg-white/[0.05] hover:bg-white hover:text-black text-white border border-white/15 rounded-lg px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">Copy Lightroom</button>' +
               '<button type="button" onclick="copyHistoryItem(' + realIdx + ', true)" class="cursor-pointer bg-white/[0.05] hover:bg-white hover:text-black text-white border border-white/15 rounded-lg px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">Copy List</button>' +
-              '<button type="button" onclick="downloadHistoryTxt(' + realIdx + ')" class="cursor-pointer bg-white/[0.05] hover:bg-white hover:text-black text-white border border-white/15 rounded-lg px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">↓ Download TXT</button>' +
-              '<button type="button" onclick="sendHistoryWhatsApp(' + realIdx + ')" class="cursor-pointer bg-[#1F8E4D] hover:bg-emerald-600 text-white rounded-lg px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] uppercase transition-colors">Kirim WhatsApp</button>' +
+              '<button type="button" onclick="downloadHistoryTxt(' + realIdx + ')" class="cursor-pointer bg-white/[0.05] hover:bg-white hover:text-black text-white border border-white/15 rounded-lg px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">↓ TXT</button>' +
+              '<button type="button" onclick="sendHistoryWhatsApp(' + realIdx + ')" class="cursor-pointer bg-[#1F8E4D] hover:bg-emerald-600 text-white rounded-lg px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] uppercase transition-colors">WhatsApp</button>' +
+              '<button type="button" onclick="openDeleteSubmissionConfirm(' + realIdx + ', false)" title="Hapus Riwayat Submission" class="cursor-pointer bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 rounded-lg px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] uppercase transition-colors">🗑 Hapus</button>' +
             '</div>' +
           '</div>' +
 
@@ -1847,7 +1984,7 @@
       const item = cachedSubmissionHistory[idx];
       if (!item) return;
       showToast('Mengubah status ke ' + newStatus + '...', '↻');
-      callBackend('updateSubmissionEntry', [verifiedAdminUser, verifiedAdminPass, item.rowIndex, item.clientName, null, newStatus, item.editorNote])
+      callBackend('updateSubmissionEntry', [verifiedAdminUser, verifiedAdminPass, item.rowIndex, item.clientName, null, newStatus, item.editorNote, item.galleryTitle])
         .then(function(res) {
           if (!res || res.status !== 'success') {
             return showToast((res && res.message) ? res.message : 'Gagal memperbarui status', '!');
@@ -1858,14 +1995,22 @@
         .catch(function() {});
     }
 
+    function updateEditModalFileCounter() {
+      const raw = document.getElementById('editSubFilesList').value || '';
+      const count = raw.split(/[\n,]+/).map(function(s) { return s.trim(); }).filter(Boolean).length;
+      document.getElementById('editSubFileCounter').innerText = count + ' file';
+    }
+
     function openEditSubmissionModal(idx) {
       const item = cachedSubmissionHistory[idx];
       if (!item) return;
       document.getElementById('editSubRowIndex').value = item.rowIndex;
       document.getElementById('editSubClientName').value = item.clientName || '';
+      document.getElementById('editSubGalleryTitle').value = item.galleryTitle || '';
       document.getElementById('editSubStatus').value = item.productionStatus || 'Sortir';
       document.getElementById('editSubFilesList').value = item.lightroomString || item.lineByLineString || '';
       document.getElementById('editSubNote').value = item.editorNote || '';
+      updateEditModalFileCounter();
 
       const modal = document.getElementById('editSubmissionModal');
       modal.classList.remove('hidden');
@@ -1878,9 +2023,25 @@
       modal.classList.remove('flex');
     }
 
+    function deleteFromEditModal() {
+      const rowIndex = Number(document.getElementById('editSubRowIndex').value);
+      const realIdx = cachedSubmissionHistory.findIndex(function(it) { return Number(it.rowIndex) === rowIndex; });
+      closeEditSubmissionModal();
+      if (realIdx !== -1) {
+        openDeleteSubmissionConfirm(realIdx, false);
+      } else if (rowIndex > 1) {
+        pendingDeleteRows = [rowIndex];
+        document.getElementById('deleteSubConfirmMessage').innerText = 'Hapus data riwayat submission ini secara permanen?';
+        const modal = document.getElementById('deleteSubmissionModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
     function saveEditedSubmission() {
       const rowIndex = document.getElementById('editSubRowIndex').value;
       const clientName = document.getElementById('editSubClientName').value.trim();
+      const galleryTitleVal = document.getElementById('editSubGalleryTitle').value.trim();
       const status = document.getElementById('editSubStatus').value;
       const filesRaw = document.getElementById('editSubFilesList').value.trim();
       const note = document.getElementById('editSubNote').value.trim();
@@ -1892,7 +2053,7 @@
       btn.disabled = true;
       btn.innerText = 'Menyimpan...';
 
-      callBackend('updateSubmissionEntry', [verifiedAdminUser, verifiedAdminPass, rowIndex, clientName, filesRaw, status, note])
+      callBackend('updateSubmissionEntry', [verifiedAdminUser, verifiedAdminPass, rowIndex, clientName, filesRaw, status, note, galleryTitleVal])
         .then(function(res) {
           btn.disabled = false;
           btn.innerText = 'Simpan Perubahan';
@@ -1906,6 +2067,81 @@
         .catch(function(err) {
           btn.disabled = false;
           btn.innerText = 'Simpan Perubahan';
+          showToast('Error: ' + err.message, '!');
+        });
+    }
+
+    function openDeleteSubmissionConfirm(realIdx, isBulk) {
+      if (isBulk) {
+        const rows = Array.from(selectedSubmissionRows);
+        if (rows.length === 0) return showToast('Pilih minimal 1 riwayat submission', '!');
+        pendingDeleteRows = rows;
+        document.getElementById('deleteSubConfirmMessage').innerHTML =
+          'Anda akan menghapus <strong class="text-white">' + rows.length + ' data riwayat submission</strong> terpilih secara permanen dari Google Sheets. Tindakan ini tidak dapat dibatalkan.';
+      } else {
+        const item = cachedSubmissionHistory[realIdx];
+        if (!item) return;
+        pendingDeleteRows = [Number(item.rowIndex)];
+        document.getElementById('deleteSubConfirmMessage').innerHTML =
+          'Hapus riwayat pilihan foto milik <strong class="text-white">' + item.clientName + '</strong> (' + item.count + ' foto) secara permanen?';
+      }
+
+      const modal = document.getElementById('deleteSubmissionModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteSubmissionModal() {
+      pendingDeleteRows = [];
+      const modal = document.getElementById('deleteSubmissionModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeDeleteSubmission() {
+      if (!pendingDeleteRows || pendingDeleteRows.length === 0) {
+        return closeDeleteSubmissionModal();
+      }
+
+      const btn = document.getElementById('confirmDeleteSubBtn');
+      btn.disabled = true;
+      btn.innerText = 'Menghapus...';
+
+      const rowsToDelete = pendingDeleteRows.slice();
+      callBackend('deleteSubmissionEntries', [verifiedAdminUser, verifiedAdminPass, rowsToDelete])
+        .then(function(res) {
+          btn.disabled = false;
+          btn.innerText = 'Ya, Hapus Permanen';
+          closeDeleteSubmissionModal();
+          if (!res || res.status !== 'success') {
+            return showToast((res && res.message) ? res.message : 'Gagal menghapus riwayat (pastikan backend GAS sudah diperbarui)', '!');
+          }
+          rowsToDelete.forEach(function(r) { selectedSubmissionRows.delete(Number(r)); });
+          renderHistoryList(res.history || []);
+          showToast(rowsToDelete.length + ' riwayat submission berhasil dihapus');
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.innerText = 'Ya, Hapus Permanen';
+          closeDeleteSubmissionModal();
+          showToast('Error: ' + err.message, '!');
+        });
+    }
+
+    function bulkUpdateSelectedSubmissions(targetStatus) {
+      const rows = Array.from(selectedSubmissionRows);
+      if (rows.length === 0) return showToast('Pilih minimal 1 riwayat submission', '!');
+      showToast('Mengarsipkan ' + rows.length + ' submission...', '↻');
+      callBackend('bulkUpdateSubmissionStatus', [verifiedAdminUser, verifiedAdminPass, rows, targetStatus])
+        .then(function(res) {
+          if (!res || res.status !== 'success') {
+            return showToast((res && res.message) ? res.message : 'Gagal memperbarui status massal', '!');
+          }
+          selectedSubmissionRows.clear();
+          renderHistoryList(res.history || []);
+          showToast(rows.length + ' submission diubah ke status ' + targetStatus);
+        })
+        .catch(function(err) {
           showToast('Error: ' + err.message, '!');
         });
     }
