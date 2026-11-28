@@ -240,8 +240,8 @@
             <h2 class="font-serif text-2xl sm:text-3xl text-white">Tambah / Edit Project Galeri Klien</h2>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="startNewProjectForm()" class="cursor-pointer bg-white/[0.06] hover:bg-[#E2C275] hover:text-black text-white border border-white/15 hover:border-[#E2C275] rounded-lg px-4 py-2 text-[11px] font-medium tracking-[0.16em] uppercase transition-all">
-              + Buat Project Baru
+            <button type="button" onclick="openEditClientUserModal(' + idx + ')" class="cursor-pointer bg-[#E2C275] hover:opacity-90 text-black rounded-lg px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] uppercase transition-opacity">✎ Edit</button>
+            <button type="button" onclick="copyHistoryItem(' + realIdx + ', false)" class="cursor-pointer bg-white/[0.05] hover:bg-white hover:text-black text-white border border-white/15 rounded-lg px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">Copy Lightroom</button>
             </button>
           </div>
         </div>
@@ -442,6 +442,59 @@
         </div>
         <div id="submissionHistoryList" class="space-y-4"></div>
       </section>
+    </div>
+  </div>
+
+  <!-- EDIT CLIENT USER MODAL (ADMIN) -->
+  <div id="editClientUserModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#121215] text-white w-full max-w-lg border border-white/15 rounded-2xl p-6 sm:p-8 relative my-8 shadow-2xl">
+      <button type="button" onclick="closeEditClientUserModal()" class="cursor-pointer absolute top-5 right-5 text-neutral-400 hover:text-white text-lg">✕</button>
+      <p class="text-[10px] tracking-[0.25em] uppercase text-[#E2C275] font-medium mb-1">KELOLA AKSES PORTAL KLIEN</p>
+      <h2 class="font-serif text-3xl text-white mb-5">Edit Akun &amp; Password Klien</h2>
+
+      <input type="hidden" id="editClientOldFolderId">
+      <input type="hidden" id="editClientOldUsername">
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 mb-1.5 font-medium">Project / Galeri Klien</label>
+          <select id="editClientProjectSelect" class="w-full border border-white/10 focus:border-[#E2C275] bg-[#18181C] text-white rounded-lg px-3.5 py-2.5 text-xs outline-none">
+            <option value="">-- Pilih Project Galeri --</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 mb-1.5 font-medium">Nama Tampilan Klien / Pasangan</label>
+          <input type="text" id="editClientDisplayNameInput" placeholder="Nama klien..." class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white rounded-lg px-3.5 py-2.5 text-sm outline-none">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 mb-1.5 font-medium">Username Login</label>
+            <input type="text" id="editClientUsernameInput" placeholder="Username klien..." class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white rounded-lg px-3.5 py-2.5 text-xs font-mono outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 mb-1.5 font-medium">Password Baru / Aktif</label>
+            <input type="text" id="editClientPasswordInput" placeholder="Min. 4 karakter" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white rounded-lg px-3.5 py-2.5 text-xs font-mono outline-none">
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2.5 pt-1 cursor-pointer text-xs text-neutral-300 select-none">
+          <input type="checkbox" id="editClientResetSelections" class="rounded border-white/20 bg-black/40 text-[#E2C275] focus:ring-0">
+          <span>Reset daftar foto yang sudah dipilih klien (kosongkan ulang)</span>
+        </label>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyEditedClientLink()" class="cursor-pointer px-3.5 py-2 bg-white/[0.06] hover:bg-white hover:text-black border border-white/15 rounded-lg text-[10px] font-medium tracking-[0.14em] uppercase transition-colors">Copy Link</button>
+          <button type="button" onclick="shareEditedClientWhatsApp()" class="cursor-pointer px-3.5 py-2 bg-[#1F8E4D] hover:bg-emerald-600 text-white rounded-lg text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors">Share WA</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeEditClientUserModal()" class="cursor-pointer px-4 py-2.5 border border-white/15 rounded-lg text-xs uppercase text-neutral-300 hover:text-white">Batal</button>
+          <button type="button" id="saveEditClientUserBtn" onclick="saveEditedClientUser()" class="cursor-pointer px-5 py-2.5 bg-white text-black hover:bg-[#E2C275] rounded-lg text-xs font-semibold tracking-[0.16em] uppercase transition-colors">Simpan</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1359,17 +1412,27 @@
     // CLIENT USER ACCOUNTS MANAGEMENT (ADMIN)
     // ==========================================
     function populateClientProjectDropdown(projects) {
-      const select = document.getElementById('newClientProjectSelect');
-      if (!select) return;
-      const prevVal = select.value;
-      select.innerHTML = '<option value="">-- Pilih Project Galeri --</option>' +
+      const optionsHtml = '<option value="">-- Pilih Project Galeri --</option>' +
         (projects || []).map(function(p) {
           return '<option value="' + p.folderId + '">' + p.galleryTitle + ' (' + p.folderId.slice(0, 10) + '...)</option>';
         }).join('');
-      if (prevVal) {
-        select.value = prevVal;
-      } else if (activeFolderId) {
-        select.value = activeFolderId;
+
+      const select = document.getElementById('newClientProjectSelect');
+      if (select) {
+        const prevVal = select.value;
+        select.innerHTML = optionsHtml;
+        if (prevVal) {
+          select.value = prevVal;
+        } else if (activeFolderId) {
+          select.value = activeFolderId;
+        }
+      }
+
+      const editSelect = document.getElementById('editClientProjectSelect');
+      if (editSelect) {
+        const prevEditVal = editSelect.value;
+        editSelect.innerHTML = optionsHtml;
+        if (prevEditVal) editSelect.value = prevEditVal;
       }
     }
 
@@ -1400,78 +1463,164 @@
         const safeUser = String(c.username || '').replace(/'/g, "\\'");
         const safeFolder = String(c.folderId || '').replace(/'/g, "\\'");
 
-        return '<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/[0.02]">' +
-          '<div class="space-y-1">' +
-            '<div class="flex flex-wrap items-center gap-2">' +
-              '<strong class="text-xs text-white font-semibold">' + (c.displayName || c.username) + '</strong>' +
-              '<span class="text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 rounded-full px-2 py-0.5">' + savedCount + ' Foto Tersimpan</span>' +
+        return '<div class="p-4 flex flex-col gap-3 bg-white/[0.02]">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div class="space-y-1 min-w-0">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<strong class="text-sm text-white font-semibold truncate">' + (c.displayName || c.username) + '</strong>' +
+                '<span class="text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 rounded-full px-2 py-0.5">' + savedCount + ' Foto Tersimpan</span>' +
+              '</div>' +
+              '<p class="text-[11px] text-neutral-400">Galeri: <span class="text-neutral-200">' + projLabel + '</span></p>' +
+              '<div class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-neutral-300 pt-0.5">' +
+                '<span>User: <strong class="text-[#E2C275]">' + c.username + '</strong></span>' +
+                '<span>Pass: <strong class="text-white">' + c.password + '</strong></span>' +
+              '</div>' +
             '</div>' +
-            '<p class="text-[11px] text-neutral-400">Galeri: <span class="text-neutral-200">' + projLabel + '</span></p>' +
-            '<div class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-neutral-300 pt-0.5">' +
-              '<span>User: <strong class="text-[#E2C275]">' + c.username + '</strong></span>' +
-              '<span>Pass: <strong class="text-white">' + c.password + '</strong></span>' +
-            '</div>' +
+            '<button type="button" onclick="handleDeleteClientUser(\'' + safeFolder + '\', \'' + safeUser + '\')" class="cursor-pointer text-[10px] tracking-[0.14em] uppercase text-rose-400 hover:text-rose-300 hover:underline px-1.5 py-1 shrink-0">Hapus</button>' +
           '</div>' +
-          '<div class="flex items-center gap-2 self-end sm:self-center">' +
+          '<div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-white/10">' +
+            '<button type="button" onclick="openEditClientUserModal(' + idx + ')" class="cursor-pointer bg-[#E2C275] hover:opacity-90 text-black rounded-lg px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase transition-opacity">✎ Edit / Ganti Pass</button>' +
+            '<button type="button" onclick="copyClientGalleryLinkOnly(' + idx + ')" class="cursor-pointer bg-white/[0.06] hover:bg-white hover:text-black text-white border border-white/15 rounded-lg px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase transition-colors">Copy Link</button>' +
             '<button type="button" onclick="copyClientCredentials(' + idx + ')" class="cursor-pointer bg-white/[0.06] hover:bg-white hover:text-black text-white border border-white/15 rounded-lg px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase transition-colors">Copy Akses</button>' +
-            '<button type="button" onclick="handleDeleteClientUser(\'' + safeFolder + '\', \'' + safeUser + '\')" class="cursor-pointer text-[10px] tracking-[0.14em] uppercase text-rose-400 hover:text-rose-300 hover:underline px-2 py-1">Hapus</button>' +
+            '<button type="button" onclick="shareClientWhatsApp(' + idx + ')" class="cursor-pointer bg-[#1F8E4D] hover:bg-emerald-600 text-white rounded-lg px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors">Share WhatsApp</button>' +
           '</div>' +
         '</div>';
       }).join('');
     }
 
-    function copyClientCredentials(idx) {
-      const c = cachedClientUsersList[idx];
-      if (!c) return;
-      const link = SUBDOMAIN_BASE_URL + '?folder=' + c.folderId;
-      const text = [
-        'Halo ' + (c.displayName || c.username) + ',',
-        'Berikut akses galeri foto Anda:',
-        'Link Galeri : ' + link,
-        'Username    : ' + c.username,
-        'Password    : ' + c.password
+    function buildClientInviteMessage(displayName, folderId, username, password) {
+      const link = SUBDOMAIN_BASE_URL + '?folder=' + folderId;
+      return [
+        'Halo *' + (displayName || username) + '*,',
+        'Berikut akses galeri foto Anda untuk pemilihan foto:',
+        '',
+        '🔗 *Link Galeri:* ' + link,
+        '👤 *Username:* ' + username,
+        '🔑 *Password:* ' + password,
+        '',
+        'Silakan login menggunakan akun di atas agar foto yang dipilih tersimpan otomatis.'
       ].join('\n');
+    }
+
+    function copyToClipboardFallback(text) {
       const temp = document.createElement('textarea');
       temp.value = text;
       document.body.appendChild(temp);
       temp.select();
       document.execCommand('copy');
       document.body.removeChild(temp);
+    }
+
+    function copyClientGalleryLinkOnly(idx) {
+      const c = cachedClientUsersList[idx];
+      if (!c) return;
+      const link = SUBDOMAIN_BASE_URL + '?folder=' + c.folderId;
+      copyToClipboardFallback(link);
+      showToast('Link galeri "' + (c.displayName || c.username) + '" disalin!');
+    }
+
+    function copyClientCredentials(idx) {
+      const c = cachedClientUsersList[idx];
+      if (!c) return;
+      const text = buildClientInviteMessage(c.displayName, c.folderId, c.username, c.password);
+      copyToClipboardFallback(text);
       showToast('Link & akun login "' + (c.displayName || c.username) + '" disalin!');
     }
 
-    function handleAddClientUser() {
-      const folderId = document.getElementById('newClientProjectSelect').value.trim();
-      const displayName = document.getElementById('newClientDisplayNameInput').value.trim();
-      const username = document.getElementById('newClientUsernameInput').value.trim();
-      const password = document.getElementById('newClientPasswordInput').value.trim();
+    function shareClientWhatsApp(idx) {
+      const c = cachedClientUsersList[idx];
+      if (!c) return;
+      const msg = buildClientInviteMessage(c.displayName, c.folderId, c.username, c.password);
+      const waUrl = 'https://wa.me/?text=' + encodeURIComponent(msg);
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
 
-      if (!folderId) return showToast('Pilih Project Galeri terlebih dahulu', '!');
-      if (!displayName) return showToast('Isi nama klien / pasangan', '!');
-      if (username.length < 3) return showToast('Username klien minimal 3 karakter', '!');
-      if (password.length < 4) return showToast('Password klien minimal 4 karakter', '!');
+    function openEditClientUserModal(idx) {
+      const c = cachedClientUsersList[idx];
+      if (!c) return;
+      populateClientProjectDropdown(cachedProjectsList);
 
-      const btn = document.getElementById('addClientUserBtn');
+      document.getElementById('editClientOldFolderId').value = c.folderId || '';
+      document.getElementById('editClientOldUsername').value = c.username || '';
+      document.getElementById('editClientProjectSelect').value = c.folderId || '';
+      document.getElementById('editClientDisplayNameInput').value = c.displayName || '';
+      document.getElementById('editClientUsernameInput').value = c.username || '';
+      document.getElementById('editClientPasswordInput').value = c.password || '';
+      document.getElementById('editClientResetSelections').checked = false;
+
+      const modal = document.getElementById('editClientUserModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditClientUserModal() {
+      const modal = document.getElementById('editClientUserModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyEditedClientLink() {
+      const folderId = document.getElementById('editClientProjectSelect').value.trim();
+      if (!folderId) return showToast('Pilih project galeri terlebih dahulu', '!');
+      copyToClipboardFallback(SUBDOMAIN_BASE_URL + '?folder=' + folderId);
+      showToast('Link galeri disalin!');
+    }
+
+    function shareEditedClientWhatsApp() {
+      const folderId = document.getElementById('editClientProjectSelect').value.trim();
+      const displayName = document.getElementById('editClientDisplayNameInput').value.trim();
+      const username = document.getElementById('editClientUsernameInput').value.trim();
+      const password = document.getElementById('editClientPasswordInput').value.trim();
+      if (!folderId || !username || !password) {
+        return showToast('Lengkapi data akun sebelum membagikan ke WhatsApp', '!');
+      }
+      const msg = buildClientInviteMessage(displayName, folderId, username, password);
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+    }
+
+    function saveEditedClientUser() {
+      const oldFolderId = document.getElementById('editClientOldFolderId').value.trim();
+      const oldUsername = document.getElementById('editClientOldUsername').value.trim();
+      const newFolderId = document.getElementById('editClientProjectSelect').value.trim();
+      const newDisplayName = document.getElementById('editClientDisplayNameInput').value.trim();
+      const newUsername = document.getElementById('editClientUsernameInput').value.trim();
+      const newPassword = document.getElementById('editClientPasswordInput').value.trim();
+      const resetSelections = document.getElementById('editClientResetSelections').checked;
+
+      if (!newFolderId) return showToast('Pilih Project Galeri terlebih dahulu', '!');
+      if (!newDisplayName) return showToast('Nama tampilan klien wajib diisi', '!');
+      if (newUsername.length < 3) return showToast('Username minimal 3 karakter', '!');
+      if (newPassword.length < 4) return showToast('Password minimal 4 karakter', '!');
+
+      const btn = document.getElementById('saveEditClientUserBtn');
       btn.disabled = true;
       btn.innerText = 'Menyimpan...';
 
-      callBackend('addClientUser', [verifiedAdminUser, verifiedAdminPass, folderId, displayName, username, password])
+      callBackend('updateClientUser', [
+        verifiedAdminUser,
+        verifiedAdminPass,
+        oldFolderId,
+        oldUsername,
+        newFolderId,
+        newDisplayName,
+        newUsername,
+        newPassword,
+        resetSelections
+      ])
         .then(function(res) {
           btn.disabled = false;
-          btn.innerText = '+ Simpan Akun Klien';
+          btn.innerText = 'Simpan';
           if (!res || res.status !== 'success') {
-            return showToast((res && res.message) ? res.message : 'Gagal menambah akun klien', '!');
+            return showToast((res && res.message) ? res.message : 'Gagal memperbarui akun klien', '!');
           }
-          document.getElementById('newClientDisplayNameInput').value = '';
-          document.getElementById('newClientUsernameInput').value = '';
-          document.getElementById('newClientPasswordInput').value = '';
+          closeEditClientUserModal();
           cachedClientUsersList = res.clients || [];
           renderClientUsersList(cachedClientUsersList);
-          showToast('Akun klien "' + displayName + '" berhasil dibuat!');
+          showToast('Akun klien "' + newDisplayName + '" diperbarui!');
         })
         .catch(function(err) {
           btn.disabled = false;
-          btn.innerText = '+ Simpan Akun Klien';
+          btn.innerText = 'Simpan';
           showToast('Error: ' + err.message, '!');
         });
     }
