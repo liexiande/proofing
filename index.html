@@ -1608,6 +1608,25 @@
         resetSelections
       ])
         .then(function(res) {
+          // Fallback otomatis jika deployment GAS belum di-update ke versi terbaru yang memiliki updateClientUser
+          if (res && res.status === 'error' && String(res.message || '').toLowerCase().indexOf('tidak dikenal') !== -1) {
+            return callBackend('addClientUser', [
+              verifiedAdminUser,
+              verifiedAdminPass,
+              newFolderId,
+              newDisplayName,
+              newUsername,
+              newPassword
+            ]).then(function(addRes) {
+              if (addRes && addRes.status === 'success' && (oldFolderId !== newFolderId || oldUsername.toLowerCase() !== newUsername.toLowerCase())) {
+                return callBackend('deleteClientUser', [verifiedAdminUser, verifiedAdminPass, oldFolderId, oldUsername]);
+              }
+              return addRes;
+            });
+          }
+          return res;
+        })
+        .then(function(res) {
           btn.disabled = false;
           btn.innerText = 'Simpan';
           if (!res || res.status !== 'success') {
