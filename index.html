@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Client RAW Proofing &amp; Admin Panel</title>
+  <title>PROOFING by LIEXIANDE</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -21,62 +21,114 @@
     }
   </script>
   <style>
-- { border-radius: 0px !important; }
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAF9F6; color: #1A1A1A; overflow-x: hidden; }
-    .masonry-grid { column-count: 4; column-gap: 16px; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0B0B0C; color: #F5F5F7; overflow-x: hidden; }
+    .masonry-grid { column-count: 4; column-gap: 18px; }
     @media (max-width: 1100px) { .masonry-grid { column-count: 3; } }
-    @media (max-width: 768px) { .masonry-grid { column-count: 2; column-gap: 10px; } }
-    .masonry-item { break-inside: avoid; margin-bottom: 16px; }
+    @media (max-width: 768px) { .masonry-grid { column-count: 2; column-gap: 12px; } }
+    .masonry-item { break-inside: avoid; margin-bottom: 18px; }
+    @media (max-width: 768px) { .masonry-item { margin-bottom: 12px; } }
   </style>
 </head>
-<body class="pb-28 antialiased">
+<body class="pb-28 antialiased selection:bg-[#E2C275] selection:text-black">
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-6 right-6 z-[200] bg-[#1A1A1A] text-white px-5 py-3.5 text-xs tracking-widest uppercase shadow-xl transform translate-y-[-150%] opacity-0 transition-all duration-300 flex items-center gap-3 border border-neutral-700">
-    <span id="toastIcon" class="text-sm text-[#B89758]">✓</span>
+  <div id="toast" class="fixed top-6 right-6 z-[200] bg-neutral-900/95 backdrop-blur-md text-white px-5 py-3.5 rounded-xl text-xs tracking-widest uppercase shadow-2xl transform translate-y-[-160%] opacity-0 transition-all duration-300 flex items-center gap-3 border border-white/15">
+    <span id="toastIcon" class="text-sm text-[#E2C275]">✓</span>
     <span id="toastMessage">Notifikasi</span>
   </div>
 
   <!-- ========================================================= -->
   <!-- VIEW 1: CLIENT GALLERY VIEW (AKTIF SAAT DIBUKA DARI ?folder=) -->
   <!-- ========================================================= -->
-  <div id="clientGalleryView" class="hidden">
-    <header class="relative w-full bg-[#141414] text-white flex flex-col justify-center items-center text-center px-6 pt-20 pb-14 border-b border-neutral-800">
-      <div class="absolute top-5 left-0 right-0 z-20 px-6 sm:px-10 flex items-center justify-between">
-        <span class="text-[10px] tracking-[0.3em] uppercase text-white/75">LXD VISUAL STUDIO</span>
-        <button type="button" id="topAdminBtn" onclick="openAdminView()" class="cursor-pointer flex items-center gap-2 bg-white/10 hover:bg-white hover:text-[#1A1A1A] text-white border border-white/30 px-4 py-2 text-[10px] tracking-[0.2em] uppercase transition-all">
-          <span>⚙ Admin Panel</span>
+  <div id="clientGalleryView" class="hidden min-h-screen bg-[#0B0B0C] text-[#F5F5F7]">
+    <!-- CLIENT LOGIN GATE (TAMPIL JIKA GALERI MEMILIKI AKUN KLIEN / BELUM LOGIN) -->
+    <div id="clientLoginGate" class="hidden relative min-h-screen flex items-center justify-center px-4 py-16">
+      <div class="pointer-events-none absolute inset-x-0 top-16 mx-auto w-80 h-80 rounded-full bg-[#E2C275]/10 blur-3xl"></div>
+      <div class="relative w-full max-w-md bg-[#121215]/95 backdrop-blur-xl border border-white/10 rounded-2xl p-8 sm:p-10 shadow-2xl text-center">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 text-[10px] tracking-[0.26em] uppercase text-[#E2C275] mb-4 font-medium">
+          PROOFING by LIEXIANDE
+        </span>
+        <h2 id="clientGateTitle" class="font-serif text-3xl sm:text-4xl text-white mb-2 tracking-wide">Client Gallery Access</h2>
+        <div class="w-12 h-[1px] bg-gradient-to-r from-transparent via-[#E2C275]/60 to-transparent mx-auto mb-3"></div>
+        <p class="text-xs text-neutral-400 mb-7 leading-relaxed">
+          Masukkan <strong class="text-white font-medium">Username</strong> dan <strong class="text-white font-medium">Password</strong> dari studio untuk mengakses galeri &amp; melanjutkan pilihan foto Anda.
+        </p>
+
+        <div class="space-y-4 mb-6 text-left">
+          <div>
+            <label class="block text-[10px] tracking-[0.18em] uppercase text-neutral-400 mb-1.5">Username Klien</label>
+            <input type="text" id="clientLoginUsernameInput" placeholder="Masukkan username klien..." onkeydown="if(event.key==='Enter') document.getElementById('clientLoginPassInput').focus()" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white placeholder:text-neutral-500 rounded-lg px-3.5 py-2.5 text-sm font-mono outline-none transition-colors">
+          </div>
+          <div>
+            <label class="block text-[10px] tracking-[0.18em] uppercase text-neutral-400 mb-1.5">Password</label>
+            <input type="password" id="clientLoginPassInput" placeholder="••••••••" onkeydown="if(event.key==='Enter') verifyClientLogin()" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white placeholder:text-neutral-500 rounded-lg px-3.5 py-2.5 text-sm font-mono outline-none transition-colors">
+          </div>
+        </div>
+
+        <button type="button" id="verifyClientLoginBtn" onclick="verifyClientLogin()" class="cursor-pointer w-full bg-white text-black hover:bg-[#E2C275] rounded-lg py-3.5 text-xs font-semibold tracking-[0.2em] uppercase transition-all shadow-lg">
+          Masuk ke Galeri Saya
         </button>
+
+        <div class="mt-6 pt-5 border-t border-white/10 flex items-center justify-between text-[10px] tracking-[0.16em] uppercase text-neutral-500">
+          <span>by @LIEXIANDE</span>
+          <button type="button" onclick="openAdminView()" class="cursor-pointer text-neutral-400 hover:text-[#E2C275] transition-colors">Admin Login →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CLIENT GALLERY CONTENT -->
+    <div id="clientGalleryMainContent">
+    <header class="relative w-full bg-[#080809] text-white flex flex-col justify-center items-center text-center px-6 pt-24 pb-16 border-b border-white/10 overflow-hidden">
+      <div class="pointer-events-none absolute inset-x-0 top-0 mx-auto w-96 h-64 rounded-full bg-[#E2C275]/10 blur-3xl"></div>
+      <div class="absolute top-6 left-0 right-0 z-20 px-6 sm:px-10 flex items-center justify-between gap-2">
+        <span class="text-[10px] tracking-[0.34em] uppercase text-white/75 font-medium">by @LIEXIANDE</span>
+        <div class="flex items-center gap-2">
+          <div id="clientSessionBadge" class="hidden items-center gap-2 bg-white/[0.06] border border-[#E2C275]/30 rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.16em] uppercase text-neutral-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="clientSessionNameLabel" class="font-mono text-white">Klien</span>
+            <button type="button" onclick="logoutClientUser()" class="cursor-pointer text-rose-400 hover:text-rose-300 ml-1 underline">Keluar</button>
+          </div>
+          <button type="button" id="topAdminBtn" onclick="openAdminView()" class="cursor-pointer flex items-center gap-2 bg-white/[0.06] hover:bg-[#E2C275] hover:text-black text-white border border-white/15 hover:border-[#E2C275] rounded-full px-4 py-2 text-[10px] font-medium tracking-[0.2em] uppercase transition-all">
+            <span>⚙ Admin Panel</span>
+          </button>
+        </div>
       </div>
 
       <div class="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
-        <p class="text-[11px] tracking-[0.28em] uppercase text-[#B89758] mb-3 font-medium">CLIENT RAW PROOFING GALLERY</p>
-        <h1 id="heroGalleryTitle" class="font-serif text-3xl sm:text-5xl font-normal tracking-[0.08em] uppercase leading-tight mb-4">Memuat Galeri...</h1>
-        <div class="w-14 h-[1px] bg-[#B89758] mb-4"></div>
-        <div class="flex flex-wrap items-center justify-center gap-3 text-xs tracking-[0.2em] uppercase text-white/90 font-light">
-          <span><span id="heroPhotoCount">0</span> Total Foto</span>
-          <span class="text-[#B89758]">&bull;</span>
+        <span class="inline-block px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-[#E2C275] mb-4 font-medium">
+          PROOFING by LIEXIANDE
+        </span>
+        <h1 id="heroGalleryTitle" class="font-serif text-3xl sm:text-5xl md:text-6xl font-normal tracking-[0.06em] uppercase leading-tight text-white mb-5">Memuat Galeri...</h1>
+        <div class="w-16 h-[1px] bg-gradient-to-r from-transparent via-[#E2C275] to-transparent mb-5"></div>
+        <div class="flex flex-wrap items-center justify-center gap-3 text-xs tracking-[0.2em] uppercase text-neutral-300 font-light">
+          <span><span id="heroPhotoCount" class="text-white font-medium">0</span> Total Foto</span>
+          <span class="text-[#E2C275]">&bull;</span>
           <span id="heroQuotaBadge">Kuota Pilihan: Memuat...</span>
         </div>
       </div>
     </header>
 
-    <nav id="gallerySection" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E8E6E1] px-4 sm:px-8 py-3.5">
+    <nav id="gallerySection" class="sticky top-0 z-40 bg-[#0B0B0C]/85 backdrop-blur-xl border-b border-white/10 px-4 sm:px-8 py-3.5">
       <div class="max-w-[1500px] mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div id="galleryFilterTabs" class="flex items-center gap-5 overflow-x-auto pb-1 sm:pb-0">
-          <button type="button" id="tabAll" onclick="setFilter('all')" class="cursor-pointer text-xs tracking-[0.16em] uppercase py-1.5 border-b-2 border-[#1A1A1A] text-[#1A1A1A] font-medium whitespace-nowrap">
+        <div id="galleryFilterTabs" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+          <button type="button" id="tabAll" onclick="setFilter('all')" class="cursor-pointer px-4 py-2 rounded-full text-xs tracking-[0.14em] uppercase bg-white text-black font-semibold whitespace-nowrap transition-all">
             Semua Foto (<span id="tabAllCount">0</span>)
           </button>
-          <div id="dynamicSubfolderTabs" class="flex items-center gap-5"></div>
-          <button type="button" id="tabSelected" onclick="setFilter('selected')" class="cursor-pointer text-xs tracking-[0.16em] uppercase py-1.5 border-b-2 border-transparent text-[#757575] hover:text-[#1A1A1A] flex items-center gap-2 whitespace-nowrap">
+          <div id="dynamicSubfolderTabs" class="flex items-center gap-2"></div>
+          <button type="button" id="tabSelected" onclick="setFilter('selected')" class="cursor-pointer px-4 py-2 rounded-full text-xs tracking-[0.14em] uppercase bg-white/5 text-neutral-300 hover:bg-white/15 hover:text-white flex items-center gap-2 whitespace-nowrap transition-all">
             <span>Pilihan Saya</span>
-            <span id="tabSelectedBadge" class="bg-[#FAF9F6] border border-[#E8E6E1] text-[#1A1A1A] px-2 py-0.5 text-[11px] font-medium">0</span>
+            <span id="tabSelectedBadge" class="bg-black/40 border border-white/15 text-[#E2C275] px-2 py-0.5 rounded-full text-[11px] font-medium">0</span>
           </button>
         </div>
 
         <div class="flex items-center gap-2.5">
-          <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="Cari nama file..." class="w-44 sm:w-56 bg-[#FAF9F6] border border-[#E8E6E1] focus:border-[#1A1A1A] focus:bg-white outline-none px-3 py-2 text-xs">
-          <button type="button" id="navAdminBtn" onclick="openAdminView()" class="cursor-pointer bg-[#1A1A1A] hover:bg-neutral-800 text-white px-3.5 py-2 text-[11px] tracking-[0.14em] uppercase">
+          <div class="relative">
+            <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="Cari nama file..." class="w-44 sm:w-56 bg-white/5 border border-white/10 focus:border-[#E2C275] focus:bg-white/10 rounded-full outline-none pl-9 pr-4 py-2 text-xs text-white placeholder:text-neutral-400 transition-colors">
+            <svg class="w-3.5 h-3.5 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"></path>
+            </svg>
+          </div>
+          <button type="button" id="navAdminBtn" onclick="openAdminView()" class="cursor-pointer bg-white/[0.06] hover:bg-[#E2C275] hover:text-black text-white border border-white/15 hover:border-[#E2C275] rounded-full px-4 py-2 text-[11px] font-medium tracking-[0.14em] uppercase transition-all">
             ⚙ Admin
           </button>
         </div>
@@ -84,76 +136,83 @@
     </nav>
 
     <main class="max-w-[1500px] mx-auto px-4 sm:px-8 pt-8 pb-12">
-      <div id="loadingState" class="py-20 text-center bg-white border border-[#E8E6E1] p-8">
-        <p class="font-serif text-2xl text-[#1A1A1A] mb-2">Memuat Foto</p>
-        <p class="text-xs tracking-wider text-[#757575] max-w-md mx-auto leading-relaxed">Tunggu sebentar ya, foto-foto kamu sedang dimuat karena jumlahnya lumayan banyak. Mohon ditunggu ya...</p>
+      <div id="loadingState" class="py-24 text-center bg-white/[0.03] border border-white/10 rounded-2xl p-8">
+        <div class="w-8 h-8 border-2 border-[#E2C275] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+        <p class="font-serif text-2xl sm:text-3xl text-white mb-2">Memuat Foto</p>
+        <p class="text-xs tracking-wider text-neutral-400 max-w-md mx-auto leading-relaxed">Tunggu sebentar ya, foto-foto kamu sedang dimuat karena jumlahnya lumayan banyak. Mohon ditunggu ya...</p>
       </div>
-      <div id="emptyState" class="hidden py-20 text-center bg-white border border-[#E8E6E1] p-8">
-        <p class="font-serif text-3xl text-[#1A1A1A] mb-2">Tidak ada foto ditemukan</p>
-        <p id="emptyStateSub" class="text-xs tracking-widest uppercase text-[#757575] mb-6"></p>
-        <button type="button" onclick="resetFilters()" class="border border-[#1A1A1A] px-6 py-2.5 text-xs tracking-[0.18em] uppercase">Tampilkan Semua Foto</button>
+      <div id="emptyState" class="hidden py-24 text-center bg-white/[0.03] border border-white/10 rounded-2xl p-8">
+        <p class="font-serif text-3xl text-white mb-2">Tidak ada foto ditemukan</p>
+        <p id="emptyStateSub" class="text-xs tracking-widest uppercase text-neutral-400 mb-6"></p>
+        <button type="button" onclick="resetFilters()" class="cursor-pointer border border-white/30 hover:bg-white hover:text-black px-6 py-2.5 rounded-full text-xs tracking-[0.18em] uppercase transition-colors">Tampilkan Semua Foto</button>
       </div>
       <div id="galleryContainer" class="masonry-grid"></div>
     </main>
 
-    <div class="fixed bottom-0 left-0 right-0 z-40 bg-[#141414] text-white border-t border-neutral-800">
-      <div class="w-full h-1 bg-neutral-800">
-        <div id="quotaProgressBar" class="h-full bg-[#B89758] transition-all duration-300" style="width: 0%;"></div>
+    <!-- Floating Selection Bar -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 bg-[#080809]/95 backdrop-blur-xl text-white border-t border-white/10 shadow-2xl">
+      <div class="w-full h-1 bg-white/10">
+        <div id="quotaProgressBar" class="h-full bg-[#E2C275] transition-all duration-300" style="width: 0%;"></div>
       </div>
       <div class="max-w-[1500px] mx-auto px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <span id="floatingSelectionText" class="font-serif text-2xl sm:text-3xl text-white">0</span>
           <span class="text-xs tracking-[0.18em] uppercase text-neutral-400">Foto Terpilih</span>
-          <span id="quotaFullBadge" class="hidden bg-[#D94E4E] text-white text-[10px] tracking-[0.18em] uppercase px-2.5 py-1">Kuota Penuh</span>
+          <span id="quotaFullBadge" class="hidden bg-rose-500/20 border border-rose-500/40 text-rose-300 rounded-full text-[10px] tracking-[0.18em] uppercase px-3 py-1">Kuota Penuh</span>
         </div>
-        <button type="button" onclick="openSubmitModal()" class="cursor-pointer bg-white text-[#1A1A1A] px-6 py-3 text-xs font-semibold tracking-[0.2em] uppercase">
+        <button type="button" onclick="openSubmitModal()" class="cursor-pointer bg-white text-black hover:bg-[#E2C275] rounded-full px-6 py-3 text-xs font-semibold tracking-[0.2em] uppercase transition-all shadow-lg">
           Kirim Pilihan →
         </button>
       </div>
     </div>
+    </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- VIEW 2: ADMIN PANEL VIEW (HALAMAN UTAMA SAAT TANPA ?folder=) -->
+  <!-- VIEW 2: ADMIN PANEL VIEW (DARK ELEGANT EDITION)           -->
   <!-- ========================================================= -->
-  <div id="adminPanelView" class="min-h-screen bg-[#FAF9F6]">
-    <header class="bg-[#141414] text-white border-b border-neutral-800 px-4 sm:px-8 py-4">
+  <div id="adminPanelView" class="min-h-screen bg-[#0B0B0C] text-[#F5F5F7]">
+    <header class="bg-[#080809]/90 backdrop-blur-xl border-b border-white/10 px-4 sm:px-8 py-4 sticky top-0 z-30">
       <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p class="text-[10px] tracking-[0.26em] uppercase text-[#B89758]">LXD STUDIO &bull; CONTROL PANEL</p>
-          <h1 class="font-serif text-2xl sm:text-3xl tracking-wide">Admin Pengaturan Galeri, Kuota &amp; User</h1>
+          <p class="text-[10px] tracking-[0.28em] uppercase text-[#E2C275] font-medium">PROOFING by LIEXIANDE &bull; CONTROL PANEL</p>
+          <h1 class="font-serif text-2xl sm:text-3xl tracking-wide text-white">PROOFING by LIEXIANDE</h1>
         </div>
-        <button type="button" id="previewClientGalleryBtn" onclick="closeAdminView()" class="hidden cursor-pointer border border-white/30 hover:bg-white hover:text-[#1A1A1A] px-4 py-2.5 text-xs tracking-[0.16em] uppercase transition-colors">
+        <button type="button" id="previewClientGalleryBtn" onclick="closeAdminView()" class="hidden cursor-pointer border border-white/20 hover:border-[#E2C275] hover:bg-[#E2C275] hover:text-black text-white rounded-lg px-4 py-2 text-xs font-medium tracking-[0.16em] uppercase transition-all">
           ← Lihat Galeri Klien
         </button>
       </div>
     </header>
 
-    <!-- STEP A: ADMIN LOGIN GATE -->
-    <div id="adminPinGate" class="max-w-md mx-auto px-4 py-14">
-      <div class="bg-white border border-[#E8E6E1] p-8 shadow-xs">
-        <div class="text-center mb-6">
-          <div class="w-12 h-12 mx-auto mb-3 bg-[#FAF9F6] border border-[#E8E6E1] flex items-center justify-center text-[#B89758] text-xl">🔒</div>
-          <p class="text-[10px] tracking-[0.25em] uppercase text-[#757575] mb-1">AKSES TERBATAS STUDIO</p>
-          <h2 class="font-serif text-3xl text-[#1A1A1A]">Login Admin Panel</h2>
-          <p class="text-[11px] text-[#757575] mt-2 leading-relaxed">
-            Untuk editor, marketing &amp; team <strong>@liexiande</strong><br>
-            Kontak admin <strong>@liexiande</strong> untuk access
-          </p>
+    <!-- STEP A: ADMIN LOGIN GATE (DARK ELEGANT) -->
+    <div id="adminPinGate" class="relative max-w-md mx-auto px-4 py-16 sm:py-24">
+      <div class="pointer-events-none absolute inset-x-0 top-12 mx-auto w-72 h-72 rounded-full bg-[#E2C275]/10 blur-3xl"></div>
+      <div class="relative bg-[#121215]/95 backdrop-blur-xl border border-white/10 rounded-2xl p-8 sm:p-10 shadow-2xl text-center">
+        <div class="w-12 h-12 mx-auto mb-5 bg-white/[0.04] border border-[#E2C275]/30 rounded-xl flex items-center justify-center text-[#E2C275] shadow-inner">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+          </svg>
         </div>
+        <p class="text-[10px] tracking-[0.28em] uppercase text-[#E2C275] mb-1.5 font-medium">AKSES TERBATAS STUDIO</p>
+        <h2 class="font-serif text-3xl sm:text-4xl text-white mb-2.5 tracking-wide">Login Admin Panel</h2>
+        <div class="w-12 h-[1px] bg-gradient-to-r from-transparent via-[#E2C275]/60 to-transparent mx-auto mb-3"></div>
+        <p class="text-xs text-neutral-400 mb-7 leading-relaxed">
+          Untuk editor, marketing &amp; team <strong class="text-white font-medium">@liexiande</strong><br>
+          Kontak admin <strong class="text-white font-medium">@liexiande</strong> untuk access
+        </p>
 
-        <div class="space-y-4 mb-6">
+        <div class="space-y-4 mb-6 text-left">
           <div>
-            <label class="block text-[10px] tracking-[0.18em] uppercase font-medium text-[#1A1A1A] mb-1.5">Username</label>
-            <input type="text" id="adminUsernameInput" value="admin" placeholder="admin" onkeydown="if(event.key==='Enter') document.getElementById('adminPassInput').focus()" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-sm font-mono outline-none">
+            <label class="block text-[10px] tracking-[0.18em] uppercase text-neutral-400 mb-1.5">Username</label>
+            <input type="text" id="adminUsernameInput" value="admin" placeholder="admin" onkeydown="if(event.key==='Enter') document.getElementById('adminPassInput').focus()" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white placeholder:text-neutral-500 rounded-lg px-3.5 py-2.5 text-sm font-mono outline-none transition-colors">
           </div>
           <div>
-            <label class="block text-[10px] tracking-[0.18em] uppercase font-medium text-[#1A1A1A] mb-1.5">Password</label>
-            <input type="password" id="adminPassInput" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAdminLogin()" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-sm font-mono outline-none">
+            <label class="block text-[10px] tracking-[0.18em] uppercase text-neutral-400 mb-1.5">Password</label>
+            <input type="password" id="adminPassInput" placeholder="••••••••" onkeydown="if(event.key==='Enter') verifyAdminLogin()" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white placeholder:text-neutral-500 rounded-lg px-3.5 py-2.5 text-sm font-mono outline-none transition-colors">
           </div>
         </div>
 
-        <button type="button" id="verifyPinBtn" onclick="verifyAdminLogin()" class="cursor-pointer w-full bg-[#1A1A1A] text-white hover:bg-neutral-800 py-3.5 text-xs font-medium tracking-[0.2em] uppercase transition-colors">
+        <button type="button" id="verifyPinBtn" onclick="verifyAdminLogin()" class="cursor-pointer w-full bg-white text-black hover:bg-[#E2C275] rounded-lg py-3.5 text-xs font-semibold tracking-[0.2em] uppercase transition-all shadow-lg">
           Masuk ke Admin Panel
         </button>
       </div>
@@ -161,27 +220,27 @@
 
     <!-- STEP B: ADMIN DASHBOARD -->
     <div id="adminDashboardContent" class="hidden max-w-5xl mx-auto px-4 sm:px-8 py-8 space-y-8">
-      <div class="bg-white border border-[#E8E6E1] px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="bg-[#121215] border border-white/10 rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-2.5">
-          <span class="w-2 h-2 bg-emerald-500 inline-block"></span>
-          <span class="text-[#757575]">Login sebagai:</span>
-          <strong id="loggedInUserLabel" class="font-mono text-[#1A1A1A]">admin</strong>
-          <span id="loggedInRoleBadge" class="bg-[#FAF9F6] border border-[#E8E6E1] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#B89758]">Owner</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)] inline-block"></span>
+          <span class="text-neutral-400">Login sebagai:</span>
+          <strong id="loggedInUserLabel" class="font-mono text-white">admin</strong>
+          <span id="loggedInRoleBadge" class="bg-white/[0.06] border border-[#E2C275]/30 rounded px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-[#E2C275]">Owner</span>
         </div>
-        <button type="button" onclick="logoutAdmin()" class="cursor-pointer text-[11px] tracking-[0.14em] uppercase text-[#D94E4E] hover:underline">
+        <button type="button" onclick="logoutAdmin()" class="cursor-pointer text-[11px] tracking-[0.14em] uppercase text-rose-400 hover:text-rose-300 hover:underline">
           Keluar
         </button>
       </div>
 
       <!-- Card 1: Pengaturan Folder Google Drive & Kuota Klien -->
-      <section class="bg-white border border-[#E8E6E1] p-6 sm:p-8 shadow-xs">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-[#E8E6E1]">
+      <section class="bg-[#121215] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-white/10">
           <div>
-            <p class="text-[10px] tracking-[0.24em] uppercase text-[#B89758] font-medium">KONFIGURASI LINK &amp; KUOTA</p>
-            <h2 class="font-serif text-2xl sm:text-3xl text-[#1A1A1A]">Tambah / Edit Project Galeri Klien</h2>
+            <p class="text-[10px] tracking-[0.24em] uppercase text-[#E2C275] font-medium">KONFIGURASI LINK &amp; KUOTA</p>
+            <h2 class="font-serif text-2xl sm:text-3xl text-white">Tambah / Edit Project Galeri Klien</h2>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="startNewProjectForm()" class="cursor-pointer bg-[#B89758] text-white hover:opacity-90 px-4 py-2 text-[11px] font-medium tracking-[0.16em] uppercase transition-opacity">
+            <button type="button" onclick="startNewProjectForm()" class="cursor-pointer bg-white/[0.06] hover:bg-[#E2C275] hover:text-black text-white border border-white/15 hover:border-[#E2C275] rounded-lg px-4 py-2 text-[11px] font-medium tracking-[0.16em] uppercase transition-all">
               + Buat Project Baru
             </button>
           </div>
@@ -190,131 +249,186 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="space-y-4">
             <div>
-              <label class="block text-[11px] tracking-[0.15em] uppercase font-medium text-[#1A1A1A] mb-1.5">Google Drive Sharing Link / Folder ID</label>
-              <input type="text" id="adminGdriveInput" oninput="handleGdriveInputChange(this.value)" placeholder="https://drive.google.com/drive/folders/1A2B3C..." class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-xs font-mono outline-none">
-              <div class="mt-2 bg-[#FAF9F6] border border-[#E8E6E1] px-3 py-1.5 text-[11px] flex justify-between">
-                <span class="text-[#757575]">Folder ID:</span>
-                <span id="extractedFolderIdDisplay" class="font-mono font-semibold">-</span>
+              <label class="block text-[11px] tracking-[0.15em] uppercase font-medium text-neutral-300 mb-1.5">Google Drive Sharing Link / Folder ID</label>
+              <input type="text" id="adminGdriveInput" oninput="handleGdriveInputChange(this.value)" placeholder="https://drive.google.com/drive/folders/1A2B3C..." class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white placeholder:text-neutral-500 rounded-lg px-3.5 py-2.5 text-xs font-mono outline-none transition-colors">
+              <div class="mt-2 bg-white/[0.03] border border-white/10 rounded-lg px-3 py-1.5 text-[11px] flex justify-between">
+                <span class="text-neutral-400">Folder ID:</span>
+                <span id="extractedFolderIdDisplay" class="font-mono font-semibold text-[#E2C275]">-</span>
               </div>
             </div>
             <div>
-              <label class="block text-[11px] tracking-[0.15em] uppercase font-medium text-[#1A1A1A] mb-1.5">Judul Galeri / Nama Klien</label>
-              <input type="text" id="adminGalleryTitleInput" placeholder="Vito & Nike — Wedding Proofing" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-sm outline-none">
+              <label class="block text-[11px] tracking-[0.15em] uppercase font-medium text-neutral-300 mb-1.5">Judul Galeri / Nama Klien</label>
+              <input type="text" id="adminGalleryTitleInput" placeholder="Vito &amp; Nike — Wedding Proofing" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white placeholder:text-neutral-500 rounded-lg px-3.5 py-2.5 text-sm outline-none transition-colors">
             </div>
           </div>
 
           <div class="space-y-4">
             <div>
-              <label class="block text-[11px] tracking-[0.15em] uppercase font-medium text-[#1A1A1A] mb-1.5">Kuota Pilihan Foto</label>
+              <label class="block text-[11px] tracking-[0.15em] uppercase font-medium text-neutral-300 mb-1.5">Kuota Pilihan Foto</label>
               <div class="flex items-center gap-3">
-                <input type="number" id="adminMaxQuotaInput" min="0" value="0" class="w-32 border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-base font-semibold outline-none">
-                <span class="text-xs text-[#757575]">foto <span class="block text-[11px]">(Isi <strong>0</strong> untuk tanpa batas)</span></span>
+                <input type="number" id="adminMaxQuotaInput" min="0" value="0" class="w-32 border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white rounded-lg px-3.5 py-2.5 text-base font-semibold outline-none transition-colors">
+                <span class="text-xs text-neutral-400">foto <span class="block text-[11px] text-neutral-500">(Isi <strong class="text-neutral-300">0</strong> untuk tanpa batas)</span></span>
               </div>
               <div class="mt-3 flex flex-wrap gap-2">
-                <button type="button" onclick="setQuotaPreset(10)" class="cursor-pointer px-3 py-1.5 text-[11px] border border-[#E8E6E1] bg-[#FAF9F6] hover:border-[#1A1A1A]">10 Foto</button>
-                <button type="button" onclick="setQuotaPreset(30)" class="cursor-pointer px-3 py-1.5 text-[11px] border border-[#E8E6E1] bg-[#FAF9F6] hover:border-[#1A1A1A]">30 Foto</button>
-                <button type="button" onclick="setQuotaPreset(50)" class="cursor-pointer px-3 py-1.5 text-[11px] border border-[#E8E6E1] bg-[#FAF9F6] hover:border-[#1A1A1A]">50 Foto</button>
-                <button type="button" onclick="setQuotaPreset(0)" class="cursor-pointer px-3 py-1.5 text-[11px] border border-[#E8E6E1] bg-[#FAF9F6] hover:border-[#1A1A1A]">Unlimited (0)</button>
+                <button type="button" onclick="setQuotaPreset(10)" class="cursor-pointer px-3 py-1.5 rounded-lg text-[11px] border border-white/10 bg-white/[0.04] text-neutral-300 hover:border-[#E2C275] hover:text-white transition-colors">10 Foto</button>
+                <button type="button" onclick="setQuotaPreset(30)" class="cursor-pointer px-3 py-1.5 rounded-lg text-[11px] border border-white/10 bg-white/[0.04] text-neutral-300 hover:border-[#E2C275] hover:text-white transition-colors">30 Foto</button>
+                <button type="button" onclick="setQuotaPreset(50)" class="cursor-pointer px-3 py-1.5 rounded-lg text-[11px] border border-white/10 bg-white/[0.04] text-neutral-300 hover:border-[#E2C275] hover:text-white transition-colors">50 Foto</button>
+                <button type="button" onclick="setQuotaPreset(0)" class="cursor-pointer px-3 py-1.5 rounded-lg text-[11px] border border-white/10 bg-white/[0.04] text-neutral-300 hover:border-[#E2C275] hover:text-white transition-colors">Unlimited (0)</button>
               </div>
             </div>
             <div>
-              <label class="block text-[11px] tracking-[0.15em] uppercase font-medium text-[#1A1A1A] mb-1.5">Nomor WhatsApp Editor</label>
-              <input type="tel" id="adminWhatsappInput" placeholder="6281234567890" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-sm font-mono outline-none">
+              <label class="block text-[11px] tracking-[0.15em] uppercase font-medium text-neutral-300 mb-1.5">Nomor WhatsApp Editor</label>
+              <input type="tel" id="adminWhatsappInput" placeholder="6281234567890" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white placeholder:text-neutral-500 rounded-lg px-3.5 py-2.5 text-sm font-mono outline-none transition-colors">
             </div>
           </div>
         </div>
 
-        <div class="mt-6 pt-5 border-t border-[#E8E6E1] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex-1 flex items-center">
-            <input type="text" id="clientShareLinkOutput" readonly class="w-full bg-[#FAF9F6] border border-[#E8E6E1] px-3 py-2.5 text-xs font-mono outline-none">
-            <button type="button" onclick="copyShareLink()" class="cursor-pointer bg-[#FAF9F6] hover:bg-[#1A1A1A] hover:text-white border border-l-0 border-[#E8E6E1] px-4 py-2.5 text-xs uppercase tracking-wider whitespace-nowrap">Copy Link</button>
+            <input type="text" id="clientShareLinkOutput" readonly class="w-full bg-white/[0.04] border border-white/10 text-neutral-200 rounded-l-lg px-3 py-2.5 text-xs font-mono outline-none">
+            <button type="button" onclick="copyShareLink()" class="cursor-pointer bg-white/[0.07] hover:bg-white hover:text-black text-white border border-l-0 border-white/10 px-4 py-2.5 text-xs uppercase tracking-wider whitespace-nowrap transition-colors">Copy Link</button>
+            <button type="button" onclick="openShareLinkInBrowser()" title="Buka Galeri di Tab Baru" class="cursor-pointer bg-white/[0.07] hover:bg-[#E2C275] hover:text-black text-white border border-l-0 border-white/10 rounded-r-lg px-3.5 py-2.5 text-xs uppercase tracking-wider whitespace-nowrap transition-colors inline-flex items-center gap-1.5">
+              <span>Open</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+            </button>
           </div>
-          <button type="button" id="saveAdminBtn" onclick="saveAdminSettings()" class="cursor-pointer bg-[#1A1A1A] text-white hover:bg-neutral-800 px-8 py-3 text-xs font-medium tracking-[0.2em] uppercase transition-colors">
+          <button type="button" id="saveAdminBtn" onclick="saveAdminSettings()" class="cursor-pointer bg-white text-black hover:bg-[#E2C275] rounded-lg px-8 py-3 text-xs font-semibold tracking-[0.2em] uppercase transition-all shadow-lg">
             Simpan Project
           </button>
         </div>
 
         <!-- Daftar Semua Project Klien -->
-        <div class="mt-8 pt-6 border-t border-[#E8E6E1]">
-          <div class="flex items-center justify-between mb-3">
+        <div class="mt-8 pt-6 border-t border-white/10">
+          <div class="flex items-center justify-between mb-3.5">
             <div>
-              <span class="text-[11px] tracking-[0.16em] uppercase font-semibold text-[#1A1A1A]">Daftar Project Klien Tersimpan</span>
-              <span id="projectCountBadge" class="ml-2 text-[11px] text-[#757575]">(0 Project)</span>
+              <span class="text-[11px] tracking-[0.16em] uppercase font-semibold text-white">Daftar Project Klien Tersimpan</span>
+              <span id="projectCountBadge" class="ml-2 text-[11px] text-neutral-400">(0 Project)</span>
             </div>
-            <button type="button" onclick="fetchAllProjects()" class="cursor-pointer text-[10px] tracking-[0.14em] uppercase border border-[#E8E6E1] px-2.5 py-1 hover:border-[#1A1A1A]">↻ Muat Ulang</button>
+            <button type="button" onclick="fetchAllProjects()" class="cursor-pointer text-[10px] tracking-[0.14em] uppercase border border-white/15 text-neutral-300 hover:border-[#E2C275] hover:text-[#E2C275] rounded-lg px-3 py-1.5 transition-colors">↻ Muat Ulang</button>
           </div>
-          <div id="savedProjectsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          <div id="savedProjectsListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- Card 1B: Manajemen Akun User Klien (Login & Simpan Pilihan Klien) -->
+      <section class="bg-[#121215] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-white/10">
+          <div>
+            <p class="text-[10px] tracking-[0.24em] uppercase text-[#E2C275] font-medium">CLIENT PORTAL ACCESS</p>
+            <h2 class="font-serif text-2xl sm:text-3xl text-white">Manajemen Akun Login Klien</h2>
+            <p class="text-xs text-neutral-400 mt-1">Buat username &amp; password untuk klien agar pilihan foto mereka tersimpan otomatis di tab <strong class="text-neutral-200">Pilihan Saya</strong>.</p>
+          </div>
+          <span id="clientUsersCountBadge" class="text-xs bg-white/[0.05] border border-white/10 text-neutral-300 rounded-lg px-3 py-1">0 Klien</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="bg-white/[0.03] border border-white/10 rounded-xl p-5 space-y-4">
+            <h3 class="text-xs tracking-[0.16em] uppercase font-semibold text-white">+ Tambah Akun Klien Baru</h3>
+            <div>
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-neutral-400 mb-1">Project / Galeri Klien *</label>
+              <select id="newClientProjectSelect" class="w-full border border-white/10 focus:border-[#E2C275] bg-[#18181C] text-white rounded-lg px-3 py-2 text-xs outline-none">
+                <option value="">-- Pilih Project Galeri --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-neutral-400 mb-1">Nama Tampilan Klien / Pasangan *</label>
+              <input type="text" id="newClientDisplayNameInput" placeholder="Contoh: Vito & Nike" class="w-full border border-white/10 focus:border-[#E2C275] bg-black/40 text-white placeholder:text-neutral-500 rounded-lg px-3 py-2 text-xs outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] tracking-[0.15em] uppercase text-neutral-400 mb-1">Username Login *</label>
+                <input type="text" id="newClientUsernameInput" placeholder="Contoh: vitonike" class="w-full border border-white/10 focus:border-[#E2C275] bg-black/40 text-white placeholder:text-neutral-500 rounded-lg px-3 py-2 text-xs font-mono outline-none">
+              </div>
+              <div>
+                <label class="block text-[10px] tracking-[0.15em] uppercase text-neutral-400 mb-1">Password Login *</label>
+                <input type="text" id="newClientPasswordInput" placeholder="Min. 4 karakter" class="w-full border border-white/10 focus:border-[#E2C275] bg-black/40 text-white placeholder:text-neutral-500 rounded-lg px-3 py-2 text-xs font-mono outline-none">
+              </div>
+            </div>
+            <button type="button" id="addClientUserBtn" onclick="handleAddClientUser()" class="cursor-pointer w-full bg-white text-black hover:bg-[#E2C275] rounded-lg py-2.5 text-[11px] font-semibold tracking-[0.18em] uppercase transition-all">
+              + Simpan Akun Klien
+            </button>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[11px] tracking-[0.16em] uppercase font-medium text-white">Daftar Akun Klien Aktif</span>
+              <button type="button" onclick="fetchClientUsersList()" class="cursor-pointer text-[10px] tracking-[0.14em] uppercase text-neutral-400 hover:text-[#E2C275] underline">↻ Refresh</button>
+            </div>
+            <div id="clientUsersListContainer" class="divide-y divide-white/10 border border-white/10 rounded-xl bg-white/[0.02] overflow-hidden max-h-[340px] overflow-y-auto">
+              <div class="p-4 text-xs text-neutral-400">Memuat daftar akun klien...</div>
+            </div>
+          </div>
         </div>
       </section>
 
       <!-- Card 2: Manajemen User & Ganti Password -->
-      <section class="bg-white border border-[#E8E6E1] p-6 sm:p-8 shadow-xs">
-        <div class="pb-5 mb-6 border-b border-[#E8E6E1]">
-          <p class="text-[10px] tracking-[0.24em] uppercase text-[#B89758] font-medium">KEAMANAN &amp; TIM STUDIO</p>
-          <h2 class="font-serif text-2xl sm:text-3xl text-[#1A1A1A]">Manajemen User Admin &amp; Ganti Password</h2>
+      <section class="bg-[#121215] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div class="pb-5 mb-6 border-b border-white/10">
+          <p class="text-[10px] tracking-[0.24em] uppercase text-[#E2C275] font-medium">KEAMANAN &amp; TIM STUDIO</p>
+          <h2 class="font-serif text-2xl sm:text-3xl text-white">Manajemen User Admin &amp; Ganti Password</h2>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div class="bg-[#FAF9F6] border border-[#E8E6E1] p-5 space-y-4">
-            <h3 class="text-xs tracking-[0.16em] uppercase font-semibold text-[#1A1A1A]">Ganti Password Akun Saya</h3>
+          <div class="bg-white/[0.03] border border-white/10 rounded-xl p-5 space-y-4">
+            <h3 class="text-xs tracking-[0.16em] uppercase font-semibold text-white">Ganti Password Akun Saya</h3>
             <div>
-              <label class="block text-[10px] tracking-[0.15em] uppercase text-[#757575] mb-1">Password Lama</label>
-              <input type="password" id="oldPasswordInput" placeholder="Masukkan password saat ini" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-white px-3 py-2 text-xs font-mono outline-none">
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-neutral-400 mb-1">Password Lama</label>
+              <input type="password" id="oldPasswordInput" placeholder="Masukkan password saat ini" class="w-full border border-white/10 focus:border-[#E2C275] bg-black/40 text-white placeholder:text-neutral-500 rounded-lg px-3 py-2 text-xs font-mono outline-none">
             </div>
             <div>
-              <label class="block text-[10px] tracking-[0.15em] uppercase text-[#757575] mb-1">Password Baru (Min. 4 karakter)</label>
-              <input type="password" id="newPasswordInput" placeholder="Masukkan password baru" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-white px-3 py-2 text-xs font-mono outline-none">
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-neutral-400 mb-1">Password Baru (Min. 4 karakter)</label>
+              <input type="password" id="newPasswordInput" placeholder="Masukkan password baru" class="w-full border border-white/10 focus:border-[#E2C275] bg-black/40 text-white placeholder:text-neutral-500 rounded-lg px-3 py-2 text-xs font-mono outline-none">
             </div>
             <div>
-              <label class="block text-[10px] tracking-[0.15em] uppercase text-[#757575] mb-1">Konfirmasi Password Baru</label>
-              <input type="password" id="confirmPasswordInput" placeholder="Ulangi password baru" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-white px-3 py-2 text-xs font-mono outline-none">
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-neutral-400 mb-1">Konfirmasi Password Baru</label>
+              <input type="password" id="confirmPasswordInput" placeholder="Ulangi password baru" class="w-full border border-white/10 focus:border-[#E2C275] bg-black/40 text-white placeholder:text-neutral-500 rounded-lg px-3 py-2 text-xs font-mono outline-none">
             </div>
-            <button type="button" id="changePassBtn" onclick="handleChangePassword()" class="cursor-pointer w-full bg-[#1A1A1A] text-white hover:bg-neutral-800 py-2.5 text-[11px] font-medium tracking-[0.18em] uppercase transition-colors">
+            <button type="button" id="changePassBtn" onclick="handleChangePassword()" class="cursor-pointer w-full border border-white/25 text-white hover:border-[#E2C275] hover:bg-[#E2C275] hover:text-black rounded-lg py-2.5 text-[11px] font-medium tracking-[0.18em] uppercase transition-all">
               Perbarui Password
             </button>
           </div>
 
-          <div class="bg-[#FAF9F6] border border-[#E8E6E1] p-5 space-y-4">
-            <h3 class="text-xs tracking-[0.16em] uppercase font-semibold text-[#1A1A1A]">Tambah User Baru</h3>
+          <div class="bg-white/[0.03] border border-white/10 rounded-xl p-5 space-y-4">
+            <h3 class="text-xs tracking-[0.16em] uppercase font-semibold text-white">Tambah User Baru</h3>
             <div>
-              <label class="block text-[10px] tracking-[0.15em] uppercase text-[#757575] mb-1">Username Baru</label>
-              <input type="text" id="newAdminUsernameInput" placeholder="Contoh: editor1" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-white px-3 py-2 text-xs font-mono outline-none">
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-neutral-400 mb-1">Username Baru</label>
+              <input type="text" id="newAdminUsernameInput" placeholder="Contoh: editor1" class="w-full border border-white/10 focus:border-[#E2C275] bg-black/40 text-white placeholder:text-neutral-500 rounded-lg px-3 py-2 text-xs font-mono outline-none">
             </div>
             <div>
-              <label class="block text-[10px] tracking-[0.15em] uppercase text-[#757575] mb-1">Password Awal</label>
-              <input type="password" id="newAdminPasswordInput" placeholder="Minimal 4 karakter" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-white px-3 py-2 text-xs font-mono outline-none">
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-neutral-400 mb-1">Password Awal</label>
+              <input type="password" id="newAdminPasswordInput" placeholder="Minimal 4 karakter" class="w-full border border-white/10 focus:border-[#E2C275] bg-black/40 text-white placeholder:text-neutral-500 rounded-lg px-3 py-2 text-xs font-mono outline-none">
             </div>
             <div>
-              <label class="block text-[10px] tracking-[0.15em] uppercase text-[#757575] mb-1">Peran / Role</label>
-              <select id="newAdminRoleInput" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-white px-3 py-2 text-xs outline-none">
+              <label class="block text-[10px] tracking-[0.15em] uppercase text-neutral-400 mb-1">Peran / Role</label>
+              <select id="newAdminRoleInput" class="w-full border border-white/10 focus:border-[#E2C275] bg-[#18181C] text-white rounded-lg px-3 py-2 text-xs outline-none">
                 <option value="Editor">Editor (Kelola Galeri &amp; Pilihan)</option>
                 <option value="Admin">Admin Studio</option>
               </select>
             </div>
-            <button type="button" id="addUserBtn" onclick="handleAddAdminUser()" class="cursor-pointer w-full bg-[#B89758] text-white hover:opacity-90 py-2.5 text-[11px] font-medium tracking-[0.18em] uppercase transition-opacity">
+            <button type="button" id="addUserBtn" onclick="handleAddAdminUser()" class="cursor-pointer w-full bg-white text-black hover:bg-[#E2C275] rounded-lg py-2.5 text-[11px] font-semibold tracking-[0.18em] uppercase transition-all">
               + Tambahkan User
             </button>
           </div>
         </div>
 
-        <div class="mt-6 pt-5 border-t border-[#E8E6E1]">
+        <div class="mt-6 pt-5 border-t border-white/10">
           <div class="flex items-center justify-between mb-3">
-            <span class="text-[11px] tracking-[0.16em] uppercase font-medium text-[#1A1A1A]">Daftar Akun Terdaftar</span>
-            <span id="adminUserCountBadge" class="text-[11px] text-[#757575]">0 Akun</span>
+            <span class="text-[11px] tracking-[0.16em] uppercase font-medium text-white">Daftar Akun Terdaftar</span>
+            <span id="adminUserCountBadge" class="text-[11px] text-neutral-400">0 Akun</span>
           </div>
-          <div id="adminUsersListContainer" class="divide-y divide-[#E8E6E1] border border-[#E8E6E1] bg-[#FAF9F6]"></div>
+          <div id="adminUsersListContainer" class="divide-y divide-white/10 border border-white/10 rounded-xl bg-white/[0.02] overflow-hidden"></div>
         </div>
       </section>
 
       <!-- Card 3: Client Submission History -->
-      <section class="bg-white border border-[#E8E6E1] p-6 sm:p-8 shadow-xs">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#E8E6E1]">
+      <section class="bg-[#121215] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-white/10">
           <div>
-            <p class="text-[10px] tracking-[0.24em] uppercase text-[#B89758] font-medium">LOG EDITOR</p>
-            <h2 class="font-serif text-2xl sm:text-3xl text-[#1A1A1A]">Riwayat Submission Klien</h2>
+            <p class="text-[10px] tracking-[0.24em] uppercase text-[#E2C275] font-medium">LOG EDITOR</p>
+            <h2 class="font-serif text-2xl sm:text-3xl text-white">Riwayat Submission Klien</h2>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <select id="historyStatusFilter" onchange="renderHistoryList(cachedSubmissionHistory)" class="bg-[#FAF9F6] border border-[#E8E6E1] focus:border-[#1A1A1A] px-3 py-1.5 text-[11px] uppercase tracking-wider outline-none">
+            <select id="historyStatusFilter" onchange="renderHistoryList(cachedSubmissionHistory)" class="bg-[#18181C] border border-white/15 focus:border-[#E2C275] text-white rounded-lg px-3 py-1.5 text-[11px] uppercase tracking-wider outline-none">
               <option value="ALL">Semua Status</option>
               <option value="Sortir">Sortir</option>
               <option value="Edited">Edited</option>
@@ -322,8 +436,8 @@
               <option value="Uploaded">Uploaded</option>
               <option value="Archived">Archived</option>
             </select>
-            <button type="button" onclick="downloadAllSubmissionsCsv()" class="cursor-pointer text-[11px] tracking-[0.14em] uppercase bg-[#FAF9F6] border border-[#E8E6E1] px-3 py-1.5 hover:border-[#1A1A1A]">↓ Export Semua (CSV)</button>
-            <button type="button" onclick="loadAdminHistory()" class="cursor-pointer text-[11px] tracking-[0.14em] uppercase border border-[#E8E6E1] px-3 py-1.5 hover:border-[#1A1A1A]">↻ Refresh</button>
+            <button type="button" onclick="downloadAllSubmissionsCsv()" class="cursor-pointer text-[11px] tracking-[0.14em] uppercase bg-white/[0.05] text-neutral-200 border border-white/15 rounded-lg px-3 py-1.5 hover:border-[#E2C275] hover:text-[#E2C275] transition-colors">↓ Export Semua (CSV)</button>
+            <button type="button" onclick="loadAdminHistory()" class="cursor-pointer text-[11px] tracking-[0.14em] uppercase border border-white/15 text-neutral-200 rounded-lg px-3 py-1.5 hover:border-[#E2C275] hover:text-[#E2C275] transition-colors">↻ Refresh</button>
           </div>
         </div>
         <div id="submissionHistoryList" class="space-y-4"></div>
@@ -332,22 +446,22 @@
   </div>
 
   <!-- EDIT SUBMISSION MODAL (ADMIN) -->
-  <div id="editSubmissionModal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white w-full max-w-lg border border-[#E8E6E1] p-6 sm:p-8 relative my-8">
-      <button type="button" onclick="closeEditSubmissionModal()" class="cursor-pointer absolute top-5 right-5 text-[#757575] hover:text-[#1A1A1A] text-lg">✕</button>
-      <p class="text-[10px] tracking-[0.25em] uppercase text-[#B89758] font-medium mb-1">UPDATE DATA &amp; PROGRES EDITOR</p>
-      <h2 class="font-serif text-3xl text-[#1A1A1A] mb-5">Edit Submission Klien</h2>
+  <div id="editSubmissionModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#121215] text-white w-full max-w-lg border border-white/15 rounded-2xl p-6 sm:p-8 relative my-8 shadow-2xl">
+      <button type="button" onclick="closeEditSubmissionModal()" class="cursor-pointer absolute top-5 right-5 text-neutral-400 hover:text-white text-lg">✕</button>
+      <p class="text-[10px] tracking-[0.25em] uppercase text-[#E2C275] font-medium mb-1">UPDATE DATA &amp; PROGRES EDITOR</p>
+      <h2 class="font-serif text-3xl text-white mb-5">Edit Submission Klien</h2>
 
       <input type="hidden" id="editSubRowIndex">
       <div class="space-y-4">
         <div>
-          <label class="block text-[10px] tracking-[0.16em] uppercase text-[#1A1A1A] mb-1.5 font-medium">Nama Klien</label>
-          <input type="text" id="editSubClientName" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-sm outline-none">
+          <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 mb-1.5 font-medium">Nama Klien</label>
+          <input type="text" id="editSubClientName" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white rounded-lg px-3.5 py-2.5 text-sm outline-none">
         </div>
 
         <div>
-          <label class="block text-[10px] tracking-[0.16em] uppercase text-[#1A1A1A] mb-1.5 font-medium">Status Produksi</label>
-          <select id="editSubStatus" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-xs uppercase tracking-wider outline-none">
+          <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 mb-1.5 font-medium">Status Produksi</label>
+          <select id="editSubStatus" class="w-full border border-white/10 focus:border-[#E2C275] bg-[#18181C] text-white rounded-lg px-3.5 py-2.5 text-xs uppercase tracking-wider outline-none">
             <option value="Sortir">Sortir</option>
             <option value="Edited">Edited</option>
             <option value="Finished">Finished</option>
@@ -357,32 +471,33 @@
         </div>
 
         <div>
-          <label class="block text-[10px] tracking-[0.16em] uppercase text-[#1A1A1A] mb-1.5 font-medium">Daftar File Terpilih (Pisahkan dengan koma atau baris baru)</label>
-          <textarea id="editSubFilesList" rows="4" class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white p-3 text-xs font-mono outline-none"></textarea>
+          <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 mb-1.5 font-medium">Daftar File Terpilih (Pisahkan dengan koma atau baris baru)</label>
+          <textarea id="editSubFilesList" rows="4" class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white rounded-lg p-3 text-xs font-mono outline-none"></textarea>
         </div>
 
         <div>
-          <label class="block text-[10px] tracking-[0.16em] uppercase text-[#1A1A1A] mb-1.5 font-medium">Catatan Editor / Link Hasil Jadi (Opsional)</label>
-          <input type="text" id="editSubNote" placeholder="Contoh: Sudah diupload ke GDrive Final / Revisi tone warm..." class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] focus:bg-white px-3.5 py-2.5 text-xs outline-none">
+          <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 mb-1.5 font-medium">Catatan Editor / Link Hasil Jadi (Opsional)</label>
+          <input type="text" id="editSubNote" placeholder="Contoh: Sudah diupload ke GDrive Final / Revisi tone warm..." class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white placeholder:text-neutral-500 rounded-lg px-3.5 py-2.5 text-xs outline-none">
         </div>
       </div>
 
       <div class="mt-6 flex justify-end gap-3">
-        <button type="button" onclick="closeEditSubmissionModal()" class="cursor-pointer px-5 py-2.5 border border-[#E8E6E1] text-xs uppercase text-[#757575]">Batal</button>
-        <button type="button" id="saveEditSubBtn" onclick="saveEditedSubmission()" class="cursor-pointer px-6 py-2.5 bg-[#1A1A1A] text-white hover:bg-neutral-800 text-xs font-medium tracking-[0.16em] uppercase">Simpan Perubahan</button>
+        <button type="button" onclick="closeEditSubmissionModal()" class="cursor-pointer px-5 py-2.5 border border-white/15 rounded-lg text-xs uppercase text-neutral-300 hover:text-white">Batal</button>
+        <button type="button" id="saveEditSubBtn" onclick="saveEditedSubmission()" class="cursor-pointer px-6 py-2.5 bg-white text-black hover:bg-[#E2C275] rounded-lg text-xs font-semibold tracking-[0.16em] uppercase transition-colors">Simpan Perubahan</button>
       </div>
     </div>
   </div>
 
   <!-- LIGHTBOX MODAL -->
-  <div id="lightboxModal" class="fixed inset-0 z-50 bg-neutral-950/98 hidden flex-col justify-between select-none">
+  <div id="lightboxModal" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl hidden flex-col justify-between select-none">
     <div class="flex items-center justify-between px-6 py-4 text-white border-b border-white/10">
       <div class="flex items-center gap-3">
         <span id="lbCounter" class="text-xs tracking-[0.2em] text-neutral-400">1 / 1</span>
+        <span class="text-neutral-700">|</span>
         <span id="lbFilename" class="text-xs font-mono">-</span>
       </div>
       <div class="flex items-center gap-3">
-        <button type="button" id="lbSelectBtn" onclick="toggleLightboxSelect()" class="cursor-pointer flex items-center gap-2 px-4 py-2 border border-white/30 text-xs uppercase">
+        <button type="button" id="lbSelectBtn" onclick="toggleLightboxSelect()" class="cursor-pointer flex items-center gap-2 px-4 py-2 rounded-full border border-white/30 hover:border-[#E2C275] text-xs uppercase transition-colors">
           <span id="lbHeartIcon">♡</span>
           <span id="lbSelectText">Pilih Foto</span>
         </button>
@@ -390,54 +505,54 @@
       </div>
     </div>
     <div class="relative flex-1 flex items-center justify-center px-6 py-4" onclick="if(event.target===this) closeLightbox()">
-      <button type="button" onclick="navigateLightbox(-1)" class="cursor-pointer absolute left-4 p-3 bg-black/50 text-white border border-white/20">‹</button>
-      <img id="lbImage" src="" alt="" class="max-h-[78vh] max-w-full object-contain">
-      <button type="button" onclick="navigateLightbox(1)" class="cursor-pointer absolute right-4 p-3 bg-black/50 text-white border border-white/20">›</button>
+      <button type="button" onclick="navigateLightbox(-1)" class="cursor-pointer absolute left-4 w-11 h-11 rounded-full bg-white/10 hover:bg-white hover:text-black text-white flex items-center justify-center backdrop-blur-md transition-all">‹</button>
+      <img id="lbImage" src="" alt="" class="max-h-[78vh] max-w-full rounded-lg object-contain shadow-2xl">
+      <button type="button" onclick="navigateLightbox(1)" class="cursor-pointer absolute right-4 w-11 h-11 rounded-full bg-white/10 hover:bg-white hover:text-black text-white flex items-center justify-center backdrop-blur-md transition-all">›</button>
     </div>
     <div class="py-3 text-center text-[10px] tracking-[0.2em] uppercase text-neutral-500 border-t border-white/10">Panah ← → Navigasi &bull; Spasi Select &bull; Esc Tutup</div>
   </div>
 
   <!-- SUBMIT MODAL -->
-  <div id="submitModal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white w-full max-w-xl border border-[#E8E6E1] p-6 sm:p-10 relative my-8">
-      <button type="button" onclick="closeSubmitModal()" class="cursor-pointer absolute top-5 right-5 text-[#757575] hover:text-[#1A1A1A] text-lg">✕</button>
+  <div id="submitModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#121215] text-white w-full max-w-xl border border-white/15 rounded-2xl p-6 sm:p-10 relative my-8 shadow-2xl">
+      <button type="button" onclick="closeSubmitModal()" class="cursor-pointer absolute top-5 right-5 text-neutral-400 hover:text-white text-lg">✕</button>
       <div id="submitFormStep">
-        <p class="text-[10px] tracking-[0.25em] uppercase text-[#B89758] font-medium mb-1">KONFIRMASI SELEKSI FOTO</p>
-        <h2 class="font-serif text-3xl text-[#1A1A1A] mb-2">Kirim Daftar Pilihan</h2>
-        <p class="text-xs text-[#757575] mb-5">Anda telah memilih <strong id="modalSelectedCount" class="text-[#1A1A1A]">0</strong> foto untuk diproses editing.</p>
+        <p class="text-[10px] tracking-[0.25em] uppercase text-[#E2C275] font-medium mb-1">KONFIRMASI SELEKSI FOTO</p>
+        <h2 class="font-serif text-3xl text-white mb-2">Kirim Daftar Pilihan</h2>
+        <p class="text-xs text-neutral-400 mb-5">Anda telah memilih <strong id="modalSelectedCount" class="text-white">0</strong> foto untuk diproses editing.</p>
         <div class="space-y-4">
           <div>
-            <label class="block text-[11px] tracking-[0.16em] uppercase text-[#1A1A1A] mb-1.5 font-medium">Nama Klien / Pasangan *</label>
-            <input type="text" id="clientNameInput" placeholder="Masukkan nama Anda..." class="w-full border border-[#E8E6E1] focus:border-[#1A1A1A] bg-[#FAF9F6] px-3.5 py-2.5 text-sm outline-none">
+            <label class="block text-[11px] tracking-[0.16em] uppercase text-neutral-300 mb-1.5 font-medium">Nama Klien / Pasangan *</label>
+            <input type="text" id="clientNameInput" placeholder="Masukkan nama Anda..." class="w-full border border-white/10 focus:border-[#E2C275] bg-white/[0.04] focus:bg-white/[0.08] text-white placeholder:text-neutral-500 rounded-lg px-3.5 py-2.5 text-sm outline-none">
           </div>
           <div>
-            <label class="block text-[10px] tracking-[0.16em] uppercase text-[#757575] mb-1.5">Ringkasan File Terpilih:</label>
-            <div id="modalFileListPreview" class="max-h-28 overflow-y-auto bg-[#FAF9F6] border border-[#E8E6E1] p-2.5 text-[11px] font-mono"></div>
+            <label class="block text-[10px] tracking-[0.16em] uppercase text-neutral-400 mb-1.5">Ringkasan File Terpilih:</label>
+            <div id="modalFileListPreview" class="max-h-28 overflow-y-auto bg-black/40 border border-white/10 rounded-lg p-3 text-[11px] font-mono text-neutral-200"></div>
           </div>
         </div>
         <div class="mt-6 flex flex-col sm:flex-row justify-end gap-3">
-          <button type="button" onclick="closeSubmitModal()" class="cursor-pointer px-5 py-3 border border-[#E8E6E1] text-xs uppercase text-[#757575]">Batal</button>
-          <button type="button" id="submitWaBtn" onclick="processSubmission(true)" class="cursor-pointer px-6 py-3 bg-[#1F8E4D] text-white text-xs uppercase font-medium">Simpan &amp; Kirim ke WhatsApp</button>
-          <button type="button" id="submitOnlyBtn" onclick="processSubmission(false)" class="cursor-pointer px-6 py-3 bg-[#1A1A1A] text-white text-xs uppercase font-medium">Simpan Pilihan</button>
+          <button type="button" onclick="closeSubmitModal()" class="cursor-pointer px-5 py-3 border border-white/15 rounded-lg text-xs uppercase text-neutral-300 hover:text-white">Batal</button>
+          <button type="button" id="submitWaBtn" onclick="processSubmission(true)" class="cursor-pointer px-6 py-3 bg-[#1F8E4D] hover:bg-emerald-600 text-white rounded-lg text-xs uppercase font-semibold transition-colors">Simpan &amp; Kirim ke WhatsApp</button>
+          <button type="button" id="submitOnlyBtn" onclick="processSubmission(false)" class="cursor-pointer px-6 py-3 bg-white text-black hover:bg-[#E2C275] rounded-lg text-xs uppercase font-semibold transition-colors">Simpan Pilihan</button>
         </div>
       </div>
 
       <div id="submitSuccessStep" class="hidden">
-        <div class="inline-block bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1 text-[10px] tracking-[0.18em] uppercase mb-3">✓ Pilihan Tersimpan</div>
-        <h2 class="font-serif text-3xl text-[#1A1A1A] mb-2">Daftar File Siap Edit</h2>
-        <p class="text-xs text-[#757575] mb-5">Terima kasih, <strong id="displayClientName" class="text-[#1A1A1A]"></strong>.</p>
-        <a id="whatsappDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full bg-[#1F8E4D] text-white py-3.5 px-6 text-xs font-semibold tracking-[0.18em] uppercase flex items-center justify-center gap-2 mb-5">
+        <div class="inline-block bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 rounded-full px-3.5 py-1 text-[10px] tracking-[0.18em] uppercase mb-3">✓ Pilihan Tersimpan</div>
+        <h2 class="font-serif text-3xl text-white mb-2">Daftar File Siap Edit</h2>
+        <p class="text-xs text-neutral-400 mb-5">Terima kasih, <strong id="displayClientName" class="text-white"></strong>.</p>
+        <a id="whatsappDirectLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full bg-[#1F8E4D] hover:bg-emerald-600 text-white rounded-lg py-3.5 px-6 text-xs font-semibold tracking-[0.18em] uppercase flex items-center justify-center gap-2 mb-5 transition-colors">
           <span>Kirim Daftar Pilihan via WhatsApp</span>
         </a>
-        <div class="bg-[#141414] text-neutral-100 p-4 mb-4">
-          <div class="flex justify-between mb-2">
-            <span class="text-[10px] tracking-[0.16em] uppercase text-[#B89758]">Format Lightroom Classic</span>
-            <button type="button" onclick="copyTextElement('lightroomOutputText', this, 'Salin')" class="cursor-pointer bg-white text-[#1A1A1A] px-2.5 py-1 text-[10px] font-semibold uppercase">Salin</button>
+        <div class="bg-black/60 border border-white/10 rounded-xl text-neutral-100 p-4 mb-5">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-[10px] tracking-[0.16em] uppercase text-[#E2C275]">Format Lightroom Classic</span>
+            <button type="button" onclick="copyTextElement('lightroomOutputText', this, 'Salin')" class="cursor-pointer bg-white text-black hover:bg-[#E2C275] rounded px-2.5 py-1 text-[10px] font-semibold uppercase transition-colors">Salin</button>
           </div>
           <textarea id="lightroomOutputText" readonly rows="2" class="w-full bg-transparent text-xs font-mono text-emerald-300 outline-none resize-none"></textarea>
         </div>
         <div class="flex justify-end">
-          <button type="button" onclick="closeSubmitModal()" class="cursor-pointer px-8 py-3 bg-[#1A1A1A] text-white text-xs uppercase">Selesai &amp; Tutup</button>
+          <button type="button" onclick="closeSubmitModal()" class="cursor-pointer px-8 py-3 bg-white text-black hover:bg-[#E2C275] rounded-lg text-xs font-semibold uppercase transition-colors">Selesai &amp; Tutup</button>
         </div>
       </div>
     </div>
@@ -451,7 +566,7 @@
       || 'https://script.google.com/macros/s/AKfycbxZAtd-dQUvse8DNCnR82MGcs5lS09_l0L2K41VZIaBr1yCrPLYi0QC8aZw4_ibc1v7qA/exec';
 
     let activeFolderId = '';
-    let galleryTitle = 'Client Proofing Gallery';
+    let galleryTitle = 'PROOFING by LIEXIANDE';
     let maxQuota = 0;
     let whatsappNumber = '6281234567890';
     let webAppBaseUrl = SUBDOMAIN_BASE_URL;
@@ -468,6 +583,13 @@
     let verifiedAdminRole = 'Owner';
     let cachedSubmissionHistory = [];
     let cachedProjectsList = [];
+    let cachedClientUsersList = [];
+
+    let loggedInClientUser = '';
+    let loggedInClientPass = '';
+    let loggedInClientDisplayName = '';
+    let projectRequiresClientLogin = false;
+    let syncSelectionDebounceTimer = null;
 
     function isGasRuntime() {
       return typeof google !== 'undefined' && google.script && google.script.run;
@@ -528,11 +650,11 @@
       const toast = document.getElementById('toast');
       document.getElementById('toastMessage').innerText = message;
       document.getElementById('toastIcon').innerText = icon || '✓';
-      toast.classList.remove('translate-y-[-150%]', 'opacity-0');
+      toast.classList.remove('translate-y-[-160%]', 'opacity-0');
       toast.classList.add('translate-y-0', 'opacity-100');
       setTimeout(function() {
         toast.classList.remove('translate-y-0', 'opacity-100');
-        toast.classList.add('translate-y-[-150%]', 'opacity-0');
+        toast.classList.add('translate-y-[-160%]', 'opacity-0');
       }, 3200);
     }
 
@@ -567,6 +689,11 @@
           allPhotos = res.photos || [];
           availableSubfolders = res.subfolders || [];
           activeFilter = 'all';
+          projectRequiresClientLogin = Boolean(res.hasClientAccounts);
+
+          restoreClientSessionIfAny(activeFolderId);
+          updateClientLoginGateUI();
+
           renderSubfolderTabs();
           applyGalleryHeaderUI();
           updateSelectionUI();
@@ -579,8 +706,154 @@
         });
     }
 
+    function getClientSessionStorageKey(folderId) {
+      return 'LXD_PROOF_CLIENT_' + String(folderId || 'default');
+    }
+
+    function restoreClientSessionIfAny(folderId) {
+      try {
+        const raw = localStorage.getItem(getClientSessionStorageKey(folderId));
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.username && parsed.password) {
+          loggedInClientUser = parsed.username;
+          loggedInClientPass = parsed.password;
+          loggedInClientDisplayName = parsed.displayName || parsed.username;
+          if (Array.isArray(parsed.savedSelections)) {
+            selectedFilenames = new Set(parsed.savedSelections);
+          }
+          // Sinkronkan ulang pilihan terbaru dari server
+          callBackend('loginClientUser', [folderId, loggedInClientUser, loggedInClientPass])
+            .then(function(res) {
+              if (res && res.status === 'success') {
+                loggedInClientDisplayName = res.displayName || loggedInClientUser;
+                selectedFilenames = new Set(Array.isArray(res.savedSelections) ? res.savedSelections : []);
+                if (res.clientName || loggedInClientDisplayName) {
+                  document.getElementById('clientNameInput').value = loggedInClientDisplayName;
+                }
+                persistClientSessionLocal();
+                updateClientLoginGateUI();
+                updateSelectionUI();
+                renderGallery();
+              }
+            })
+            .catch(function() {});
+        }
+      } catch (e) {}
+    }
+
+    function persistClientSessionLocal() {
+      if (!loggedInClientUser || !activeFolderId) return;
+      try {
+        localStorage.setItem(getClientSessionStorageKey(activeFolderId), JSON.stringify({
+          username: loggedInClientUser,
+          password: loggedInClientPass,
+          displayName: loggedInClientDisplayName,
+          savedSelections: Array.from(selectedFilenames)
+        }));
+      } catch (e) {}
+    }
+
+    function updateClientLoginGateUI() {
+      const gateEl = document.getElementById('clientLoginGate');
+      const mainEl = document.getElementById('clientGalleryMainContent');
+      const badgeEl = document.getElementById('clientSessionBadge');
+      const nameLabel = document.getElementById('clientSessionNameLabel');
+
+      document.getElementById('clientGateTitle').innerText = galleryTitle || 'Client Gallery Access';
+
+      if (loggedInClientUser) {
+        gateEl.classList.add('hidden');
+        mainEl.classList.remove('hidden');
+        badgeEl.classList.remove('hidden');
+        badgeEl.classList.add('flex');
+        nameLabel.innerText = loggedInClientDisplayName || loggedInClientUser;
+        if (!document.getElementById('clientNameInput').value.trim()) {
+          document.getElementById('clientNameInput').value = loggedInClientDisplayName || loggedInClientUser;
+        }
+      } else if (projectRequiresClientLogin) {
+        gateEl.classList.remove('hidden');
+        mainEl.classList.add('hidden');
+        badgeEl.classList.add('hidden');
+        badgeEl.classList.remove('flex');
+      } else {
+        gateEl.classList.add('hidden');
+        mainEl.classList.remove('hidden');
+        badgeEl.classList.add('hidden');
+        badgeEl.classList.remove('flex');
+      }
+    }
+
+    function verifyClientLogin() {
+      const username = document.getElementById('clientLoginUsernameInput').value.trim();
+      const pass = document.getElementById('clientLoginPassInput').value.trim();
+      if (!username || !pass) return showToast('Masukkan Username dan Password Anda', '!');
+
+      const btn = document.getElementById('verifyClientLoginBtn');
+      btn.disabled = true;
+      btn.innerText = 'Memverifikasi...';
+
+      callBackend('loginClientUser', [activeFolderId, username, pass])
+        .then(function(res) {
+          btn.disabled = false;
+          btn.innerText = 'Masuk ke Galeri Saya';
+          if (!res || res.status !== 'success') {
+            return showToast((res && res.message) ? res.message : 'Username atau Password salah', '!');
+          }
+          loggedInClientUser = username;
+          loggedInClientPass = pass;
+          loggedInClientDisplayName = res.displayName || username;
+          selectedFilenames = new Set(Array.isArray(res.savedSelections) ? res.savedSelections : []);
+          document.getElementById('clientNameInput').value = loggedInClientDisplayName;
+          persistClientSessionLocal();
+          updateClientLoginGateUI();
+          updateSelectionUI();
+          renderGallery();
+
+          if (selectedFilenames.size > 0) {
+            showToast('Selamat datang! ' + selectedFilenames.size + ' foto pilihan sebelumnya dimuat.');
+          } else {
+            showToast('Selamat datang, ' + loggedInClientDisplayName + '!');
+          }
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.innerText = 'Masuk ke Galeri Saya';
+          showToast('Gagal login: ' + err.message, '!');
+        });
+    }
+
+    function logoutClientUser() {
+      try {
+        localStorage.removeItem(getClientSessionStorageKey(activeFolderId));
+      } catch (e) {}
+      loggedInClientUser = '';
+      loggedInClientPass = '';
+      loggedInClientDisplayName = '';
+      selectedFilenames.clear();
+      document.getElementById('clientLoginPassInput').value = '';
+      updateSelectionUI();
+      renderGallery();
+      updateClientLoginGateUI();
+      showToast('Anda telah keluar dari sesi galeri');
+    }
+
+    function scheduleSyncClientSelections() {
+      if (!loggedInClientUser || !activeFolderId) return;
+      persistClientSessionLocal();
+      if (syncSelectionDebounceTimer) clearTimeout(syncSelectionDebounceTimer);
+      syncSelectionDebounceTimer = setTimeout(function() {
+        callBackend('saveClientSelections', [
+          activeFolderId,
+          loggedInClientUser,
+          loggedInClientPass,
+          Array.from(selectedFilenames).sort()
+        ]).catch(function() {});
+      }, 650);
+    }
+
     function applyGalleryHeaderUI() {
-      document.getElementById('heroGalleryTitle').innerText = galleryTitle || 'Client Proofing Gallery';
+      document.getElementById('heroGalleryTitle').innerText = galleryTitle || 'PROOFING by LIEXIANDE';
       document.getElementById('heroPhotoCount').innerText = allPhotos.length;
       document.getElementById('tabAllCount').innerText = allPhotos.length;
       document.getElementById('heroQuotaBadge').innerText = maxQuota > 0
@@ -597,7 +870,7 @@
       container.innerHTML = availableSubfolders.map(function(folderName) {
         const countInFolder = allPhotos.filter(function(p) { return p.folderName === folderName; }).length;
         const safeArg = folderName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        return '<button type="button" data-folder-tab="' + folderName.replace(/"/g, '&quot;') + '" onclick="setFilter(\'folder:' + safeArg + '\')" class="subfolder-tab-btn cursor-pointer text-xs tracking-[0.16em] uppercase py-1.5 border-b-2 border-transparent text-[#757575] hover:text-[#1A1A1A] whitespace-nowrap">' +
+        return '<button type="button" data-folder-tab="' + folderName.replace(/"/g, '&quot;') + '" onclick="setFilter(\'folder:' + safeArg + '\')" class="subfolder-tab-btn cursor-pointer px-4 py-2 rounded-full text-xs tracking-[0.14em] uppercase bg-white/5 text-neutral-300 hover:bg-white/15 hover:text-white whitespace-nowrap transition-all">' +
           folderName + ' (' + countInFolder + ')' +
         '</button>';
       }).join('');
@@ -606,8 +879,8 @@
     function updateFilterTabsActiveUI() {
       const tabAll = document.getElementById('tabAll');
       const tabSelected = document.getElementById('tabSelected');
-      const activeClass = 'cursor-pointer text-xs tracking-[0.16em] uppercase py-1.5 border-b-2 border-[#1A1A1A] text-[#1A1A1A] font-medium whitespace-nowrap';
-      const inactiveClass = 'cursor-pointer text-xs tracking-[0.16em] uppercase py-1.5 border-b-2 border-transparent text-[#757575] hover:text-[#1A1A1A] whitespace-nowrap';
+      const activeClass = 'cursor-pointer px-4 py-2 rounded-full text-xs tracking-[0.14em] uppercase bg-white text-black font-semibold whitespace-nowrap transition-all';
+      const inactiveClass = 'cursor-pointer px-4 py-2 rounded-full text-xs tracking-[0.14em] uppercase bg-white/5 text-neutral-300 hover:bg-white/15 hover:text-white whitespace-nowrap transition-all';
 
       tabAll.className = activeFilter === 'all' ? activeClass : inactiveClass;
       tabSelected.className = (activeFilter === 'selected' ? activeClass : inactiveClass) + ' flex items-center gap-2';
@@ -654,16 +927,16 @@
         const isSelected = selectedFilenames.has(photo.filename);
         const isDisabled = !isSelected && quotaFull;
         const safeFilenameArg = photo.filename.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        return '<div class="photo-card masonry-item group relative bg-white overflow-hidden cursor-pointer ' + (isSelected ? 'ring-2 ring-[#D94E4E]' : '') + '" onclick="openLightbox(' + idx + ')">' +
-          '<img src="' + photo.url + '" alt="' + photo.filename + '" loading="lazy" class="w-full block">' +
-          '<div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/15 flex flex-col justify-between p-3.5 ' + (isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100') + ' transition-opacity">' +
+        return '<div class="photo-card masonry-item group relative bg-neutral-900 rounded-xl overflow-hidden cursor-pointer border ' + (isSelected ? 'border-rose-500 ring-2 ring-rose-500/80' : 'border-white/5 hover:border-white/25') + ' transition-all duration-300" onclick="openLightbox(' + idx + ')">' +
+          '<img src="' + photo.url + '" alt="' + photo.filename + '" loading="lazy" class="w-full block transition-transform duration-700 ease-out group-hover:scale-105">' +
+          '<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/25 flex flex-col justify-between p-3.5 ' + (isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100') + ' transition-opacity">' +
             '<div class="flex items-center justify-between gap-2">' +
-              (showFolderBadge ? '<span class="bg-black/65 text-white text-[9px] tracking-[0.14em] uppercase px-2 py-0.5">' + photo.folderName + '</span>' : '<span></span>') +
-              (isSelected ? '<span class="bg-[#D94E4E] text-white text-[9px] tracking-[0.18em] uppercase px-2 py-0.5">Selected</span>' : '') +
+              (showFolderBadge ? '<span class="bg-black/65 backdrop-blur-md border border-white/15 text-white text-[9px] tracking-[0.14em] uppercase px-2.5 py-1 rounded-full">' + photo.folderName + '</span>' : '<span></span>') +
+              (isSelected ? '<span class="bg-rose-600 text-white text-[9px] font-semibold tracking-[0.18em] uppercase px-2.5 py-1 rounded-full shadow">Selected</span>' : '') +
             '</div>' +
             '<div class="flex items-center justify-between gap-2">' +
-              '<span class="text-white text-[11px] font-mono">' + photo.filename + '</span>' +
-              '<button type="button" onclick="event.stopPropagation(); togglePhotoSelection(\'' + safeFilenameArg + '\')" class="w-9 h-9 flex items-center justify-center ' + (isSelected ? 'bg-[#D94E4E] text-white' : (isDisabled ? 'bg-neutral-800/80 text-neutral-400' : 'bg-white text-[#1A1A1A]')) + '">' +
+              '<span class="text-white/90 text-[11px] font-mono truncate">' + photo.filename + '</span>' +
+              '<button type="button" onclick="event.stopPropagation(); togglePhotoSelection(\'' + safeFilenameArg + '\')" class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-colors ' + (isSelected ? 'bg-rose-600 text-white' : (isDisabled ? 'bg-neutral-800/80 text-neutral-500' : 'bg-white/95 hover:bg-[#E2C275] text-black')) + '">' +
                 (isSelected ? '♥' : '♡') +
               '</button>' +
             '</div>' +
@@ -682,6 +955,7 @@
       updateSelectionUI();
       renderGallery();
       syncLightboxButtonState();
+      scheduleSyncClientSelections();
     }
 
     function updateSelectionUI() {
@@ -790,6 +1064,7 @@
       document.getElementById('submitFormStep').classList.add('hidden');
       document.getElementById('submitSuccessStep').classList.remove('hidden');
 
+      scheduleSyncClientSelections();
       callBackend('submitSelection', [clientName, galleryTitle, activeFolderId, sorted, maxQuota]).catch(function() {});
       if (openWa) window.open(waUrl, '_blank');
     }
@@ -857,6 +1132,7 @@
           showAdminDashboard(res.history || []);
           fetchAdminUsersList();
           fetchAllProjects();
+          fetchClientUsersList();
         })
         .catch(function(err) {
           btn.disabled = false;
@@ -872,7 +1148,7 @@
       document.getElementById('loggedInRoleBadge').innerText = verifiedAdminRole;
       document.getElementById('adminGdriveInput').value = activeFolderId;
       document.getElementById('extractedFolderIdDisplay').innerText = activeFolderId || '-';
-      document.getElementById('adminGalleryTitleInput').value = galleryTitle === 'Memuat Galeri...' ? '' : galleryTitle;
+      document.getElementById('adminGalleryTitleInput').value = (galleryTitle === 'Memuat Galeri...' || galleryTitle === 'PROOFING by LIEXIANDE') ? '' : galleryTitle;
       document.getElementById('adminMaxQuotaInput').value = maxQuota;
       document.getElementById('adminWhatsappInput').value = whatsappNumber;
       updateShareLink(activeFolderId);
@@ -906,27 +1182,29 @@
     function renderSavedProjectsList(projects) {
       const container = document.getElementById('savedProjectsListContainer');
       document.getElementById('projectCountBadge').innerText = '(' + projects.length + ' Project)';
+      populateClientProjectDropdown(projects);
       if (!projects || projects.length === 0) {
-        container.innerHTML = '<div class="md:col-span-2 bg-[#FAF9F6] border border-[#E8E6E1] p-4 text-center text-xs text-[#757575]">Belum ada project tersimpan. Masukkan link folder GDrive di atas lalu klik Simpan Project.</div>';
+        container.innerHTML = '<div class="md:col-span-2 bg-white/[0.03] border border-white/10 rounded-xl p-4 text-center text-xs text-neutral-400">Belum ada project tersimpan. Masukkan link folder GDrive di atas lalu klik Simpan Project.</div>';
         return;
       }
 
       container.innerHTML = projects.map(function(proj, idx) {
         const isCurrent = proj.folderId === activeFolderId;
         const quotaLabel = proj.maxQuota > 0 ? proj.maxQuota + ' Foto' : 'Unlimited';
-        return '<div class="bg-[#FAF9F6] border ' + (isCurrent ? 'border-[#1A1A1A]' : 'border-[#E8E6E1]') + ' p-4 flex flex-col justify-between gap-3">' +
+        return '<div class="bg-white/[0.03] border ' + (isCurrent ? 'border-[#E2C275]/70 ring-1 ring-[#E2C275]/25' : 'border-white/10') + ' rounded-xl p-4 flex flex-col justify-between gap-3 transition-all">' +
           '<div>' +
             '<div class="flex items-start justify-between gap-2">' +
-              '<strong class="font-serif text-lg text-[#1A1A1A] leading-snug">' + proj.galleryTitle + '</strong>' +
-              (isCurrent ? '<span class="bg-[#1A1A1A] text-white text-[9px] tracking-[0.14em] uppercase px-2 py-0.5 whitespace-nowrap">Aktif</span>' : '') +
+              '<strong class="font-serif text-xl text-white leading-snug">' + proj.galleryTitle + '</strong>' +
+              (isCurrent ? '<span class="bg-[#E2C275] text-black text-[9px] font-semibold tracking-[0.14em] uppercase px-2.5 py-0.5 rounded-full whitespace-nowrap">Aktif</span>' : '') +
             '</div>' +
-            '<p class="text-[11px] text-[#757575] mt-1">Kuota: <strong>' + quotaLabel + '</strong> &bull; Update: ' + proj.updatedAt + '</p>' +
-            '<p class="text-[10px] font-mono text-[#757575] truncate mt-0.5">ID: ' + proj.folderId + '</p>' +
+            '<p class="text-[11px] text-neutral-400 mt-1">Kuota: <strong class="text-neutral-200">' + quotaLabel + '</strong> &bull; Update: ' + proj.updatedAt + '</p>' +
+            '<p class="text-[10px] font-mono text-neutral-500 truncate mt-0.5">ID: ' + proj.folderId + '</p>' +
           '</div>' +
-          '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E8E6E1]">' +
-            '<button type="button" onclick="copyProjectLink(' + idx + ')" class="cursor-pointer bg-[#1A1A1A] text-white hover:bg-neutral-800 px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase">Copy Link Klien</button>' +
-            '<button type="button" onclick="editSavedProject(' + idx + ')" class="cursor-pointer bg-white border border-[#E8E6E1] hover:border-[#1A1A1A] px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase">Edit / Buka</button>' +
-            '<button type="button" onclick="handleDeleteProject(\'' + proj.folderId + '\')" class="cursor-pointer ml-auto text-[10px] tracking-[0.14em] uppercase text-[#D94E4E] hover:underline px-1.5 py-1">Hapus</button>' +
+          '<div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-white/10">' +
+            '<button type="button" onclick="copyProjectLink(' + idx + ')" class="cursor-pointer bg-white text-black hover:bg-[#E2C275] rounded-lg px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors">Copy Link Klien</button>' +
+            '<button type="button" onclick="openProjectInBrowser(' + idx + ')" title="Buka Galeri di Tab Baru" class="cursor-pointer bg-white/[0.06] text-white border border-white/15 hover:border-[#E2C275] hover:text-[#E2C275] rounded-lg px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase inline-flex items-center gap-1 transition-colors"><span>Open</span><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg></button>' +
+            '<button type="button" onclick="editSavedProject(' + idx + ')" class="cursor-pointer bg-white/[0.06] text-white border border-white/15 hover:border-white rounded-lg px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase transition-colors">Edit / Buka</button>' +
+            '<button type="button" onclick="handleDeleteProject(\'' + proj.folderId + '\')" class="cursor-pointer ml-auto text-[10px] tracking-[0.14em] uppercase text-rose-400 hover:text-rose-300 hover:underline px-1.5 py-1">Hapus</button>' +
           '</div>' +
         '</div>';
       }).join('');
@@ -944,6 +1222,12 @@
       document.execCommand('copy');
       document.body.removeChild(temp);
       showToast('Link "' + proj.galleryTitle + '" disalin!');
+    }
+
+    function openProjectInBrowser(idx) {
+      const proj = cachedProjectsList[idx];
+      if (!proj) return;
+      window.open(SUBDOMAIN_BASE_URL + '?folder=' + proj.folderId, '_blank', 'noopener,noreferrer');
     }
 
     function editSavedProject(idx) {
@@ -993,16 +1277,16 @@
       document.getElementById('adminUserCountBadge').innerText = users.length + ' Akun';
       container.innerHTML = users.map(function(u) {
         const isCurrent = u.username.toLowerCase() === verifiedAdminUser.toLowerCase();
-        return '<div class="px-4 py-3 flex items-center justify-between gap-3 bg-white">' +
+        return '<div class="px-4 py-3.5 flex items-center justify-between gap-3 bg-white/[0.02]">' +
           '<div>' +
             '<div class="flex items-center gap-2">' +
-              '<span class="font-mono text-xs font-semibold text-[#1A1A1A]">' + u.username + '</span>' +
-              '<span class="text-[10px] uppercase tracking-wider px-2 py-0.5 bg-[#FAF9F6] border border-[#E8E6E1] text-[#757575]">' + u.role + '</span>' +
-              (isCurrent ? '<span class="text-[10px] uppercase tracking-wider px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200">Sedang Aktif</span>' : '') +
+              '<span class="font-mono text-xs font-semibold text-white">' + u.username + '</span>' +
+              '<span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/[0.06] border border-white/10 text-[#E2C275]">' + u.role + '</span>' +
+              (isCurrent ? '<span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Sedang Aktif</span>' : '') +
             '</div>' +
-            '<p class="text-[10px] text-[#757575] mt-0.5">Terdaftar: ' + (u.createdAt || '-') + '</p>' +
+            '<p class="text-[10px] text-neutral-500 mt-0.5">Terdaftar: ' + (u.createdAt || '-') + '</p>' +
           '</div>' +
-          (!isCurrent ? '<button type="button" onclick="handleDeleteAdminUser(\'' + u.username + '\')" class="cursor-pointer text-[10px] tracking-[0.14em] uppercase text-[#D94E4E] hover:underline px-2 py-1">Hapus</button>' : '') +
+          (!isCurrent ? '<button type="button" onclick="handleDeleteAdminUser(\'' + u.username + '\')" class="cursor-pointer text-[10px] tracking-[0.14em] uppercase text-rose-400 hover:text-rose-300 hover:underline px-2 py-1">Hapus</button>' : '') +
         '</div>';
       }).join('');
     }
@@ -1071,6 +1355,138 @@
         .catch(function() {});
     }
 
+    // ==========================================
+    // CLIENT USER ACCOUNTS MANAGEMENT (ADMIN)
+    // ==========================================
+    function populateClientProjectDropdown(projects) {
+      const select = document.getElementById('newClientProjectSelect');
+      if (!select) return;
+      const prevVal = select.value;
+      select.innerHTML = '<option value="">-- Pilih Project Galeri --</option>' +
+        (projects || []).map(function(p) {
+          return '<option value="' + p.folderId + '">' + p.galleryTitle + ' (' + p.folderId.slice(0, 10) + '...)</option>';
+        }).join('');
+      if (prevVal) {
+        select.value = prevVal;
+      } else if (activeFolderId) {
+        select.value = activeFolderId;
+      }
+    }
+
+    function fetchClientUsersList() {
+      if (!verifiedAdminUser) return;
+      callBackend('getClientUsersList', [verifiedAdminUser, verifiedAdminPass])
+        .then(function(res) {
+          if (res && res.status === 'success') {
+            cachedClientUsersList = res.clients || [];
+            renderClientUsersList(cachedClientUsersList);
+          }
+        })
+        .catch(function() {});
+    }
+
+    function renderClientUsersList(clients) {
+      const container = document.getElementById('clientUsersListContainer');
+      document.getElementById('clientUsersCountBadge').innerText = (clients ? clients.length : 0) + ' Klien';
+      if (!clients || clients.length === 0) {
+        container.innerHTML = '<div class="p-5 text-center text-xs text-neutral-400">Belum ada akun login klien. Tambahkan akun klien di samping agar klien bisa login &amp; menyimpan pilihan fotonya.</div>';
+        return;
+      }
+
+      container.innerHTML = clients.map(function(c, idx) {
+        const projMatch = cachedProjectsList.find(function(p) { return p.folderId === c.folderId; });
+        const projLabel = projMatch ? projMatch.galleryTitle : ('Folder: ' + c.folderId);
+        const savedCount = Array.isArray(c.savedSelections) ? c.savedSelections.length : 0;
+        const safeUser = String(c.username || '').replace(/'/g, "\\'");
+        const safeFolder = String(c.folderId || '').replace(/'/g, "\\'");
+
+        return '<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/[0.02]">' +
+          '<div class="space-y-1">' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<strong class="text-xs text-white font-semibold">' + (c.displayName || c.username) + '</strong>' +
+              '<span class="text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 rounded-full px-2 py-0.5">' + savedCount + ' Foto Tersimpan</span>' +
+            '</div>' +
+            '<p class="text-[11px] text-neutral-400">Galeri: <span class="text-neutral-200">' + projLabel + '</span></p>' +
+            '<div class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-neutral-300 pt-0.5">' +
+              '<span>User: <strong class="text-[#E2C275]">' + c.username + '</strong></span>' +
+              '<span>Pass: <strong class="text-white">' + c.password + '</strong></span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-2 self-end sm:self-center">' +
+            '<button type="button" onclick="copyClientCredentials(' + idx + ')" class="cursor-pointer bg-white/[0.06] hover:bg-white hover:text-black text-white border border-white/15 rounded-lg px-3 py-1.5 text-[10px] tracking-[0.14em] uppercase transition-colors">Copy Akses</button>' +
+            '<button type="button" onclick="handleDeleteClientUser(\'' + safeFolder + '\', \'' + safeUser + '\')" class="cursor-pointer text-[10px] tracking-[0.14em] uppercase text-rose-400 hover:text-rose-300 hover:underline px-2 py-1">Hapus</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function copyClientCredentials(idx) {
+      const c = cachedClientUsersList[idx];
+      if (!c) return;
+      const link = SUBDOMAIN_BASE_URL + '?folder=' + c.folderId;
+      const text = [
+        'Halo ' + (c.displayName || c.username) + ',',
+        'Berikut akses galeri foto Anda:',
+        'Link Galeri : ' + link,
+        'Username    : ' + c.username,
+        'Password    : ' + c.password
+      ].join('\n');
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Link & akun login "' + (c.displayName || c.username) + '" disalin!');
+    }
+
+    function handleAddClientUser() {
+      const folderId = document.getElementById('newClientProjectSelect').value.trim();
+      const displayName = document.getElementById('newClientDisplayNameInput').value.trim();
+      const username = document.getElementById('newClientUsernameInput').value.trim();
+      const password = document.getElementById('newClientPasswordInput').value.trim();
+
+      if (!folderId) return showToast('Pilih Project Galeri terlebih dahulu', '!');
+      if (!displayName) return showToast('Isi nama klien / pasangan', '!');
+      if (username.length < 3) return showToast('Username klien minimal 3 karakter', '!');
+      if (password.length < 4) return showToast('Password klien minimal 4 karakter', '!');
+
+      const btn = document.getElementById('addClientUserBtn');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan...';
+
+      callBackend('addClientUser', [verifiedAdminUser, verifiedAdminPass, folderId, displayName, username, password])
+        .then(function(res) {
+          btn.disabled = false;
+          btn.innerText = '+ Simpan Akun Klien';
+          if (!res || res.status !== 'success') {
+            return showToast((res && res.message) ? res.message : 'Gagal menambah akun klien', '!');
+          }
+          document.getElementById('newClientDisplayNameInput').value = '';
+          document.getElementById('newClientUsernameInput').value = '';
+          document.getElementById('newClientPasswordInput').value = '';
+          cachedClientUsersList = res.clients || [];
+          renderClientUsersList(cachedClientUsersList);
+          showToast('Akun klien "' + displayName + '" berhasil dibuat!');
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.innerText = '+ Simpan Akun Klien';
+          showToast('Error: ' + err.message, '!');
+        });
+    }
+
+    function handleDeleteClientUser(folderId, username) {
+      callBackend('deleteClientUser', [verifiedAdminUser, verifiedAdminPass, folderId, username])
+        .then(function(res) {
+          if (!res || res.status !== 'success') return showToast(res.message, '!');
+          cachedClientUsersList = res.clients || [];
+          renderClientUsersList(cachedClientUsersList);
+          showToast('Akun klien "' + username + '" dihapus');
+        })
+        .catch(function() {});
+    }
+
     function setQuotaPreset(val) {
       document.getElementById('adminMaxQuotaInput').value = val;
       showToast(val === 0 ? 'Preset kuota: Unlimited' : 'Preset kuota: ' + val + ' foto');
@@ -1097,6 +1513,15 @@
       input.select();
       document.execCommand('copy');
       showToast('Link galeri klien berhasil disalin!');
+    }
+
+    function openShareLinkInBrowser() {
+      const currentFolder = extractFolderId(document.getElementById('adminGdriveInput').value) || activeFolderId;
+      updateShareLink(currentFolder);
+      if (!currentFolder) {
+        return showToast('Masukkan link folder Google Drive terlebih dahulu sebelum membuka galeri', '!');
+      }
+      window.open(SUBDOMAIN_BASE_URL + '?folder=' + currentFolder, '_blank', 'noopener,noreferrer');
     }
 
     function saveAdminSettings() {
@@ -1150,17 +1575,17 @@
       });
 
       if (!filteredList || filteredList.length === 0) {
-        container.innerHTML = '<div class="bg-[#FAF9F6] border border-[#E8E6E1] p-6 text-center text-xs text-[#757575] uppercase">Belum ada kiriman pilihan klien pada filter ini.</div>';
+        container.innerHTML = '<div class="bg-white/[0.03] border border-white/10 rounded-xl p-6 text-center text-xs text-neutral-400 uppercase">Belum ada kiriman pilihan klien pada filter ini.</div>';
         return;
       }
 
       const statusOptions = ['Sortir', 'Edited', 'Finished', 'Uploaded', 'Archived'];
       const statusBadgeColors = {
-        'Sortir': 'bg-amber-50 text-amber-800 border-amber-300',
-        'Edited': 'bg-sky-50 text-sky-800 border-sky-300',
-        'Finished': 'bg-indigo-50 text-indigo-800 border-indigo-300',
-        'Uploaded': 'bg-emerald-50 text-emerald-800 border-emerald-300',
-        'Archived': 'bg-neutral-200 text-neutral-700 border-neutral-400'
+        'Sortir': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        'Edited': 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        'Finished': 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+        'Uploaded': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        'Archived': 'bg-white/10 text-neutral-300 border-white/20'
       };
 
       container.innerHTML = filteredList.map(function(item) {
@@ -1170,40 +1595,40 @@
 
         const statusButtonsHtml = statusOptions.map(function(st) {
           const isActive = currentStatus.toLowerCase() === st.toLowerCase();
-          return '<button type="button" onclick="quickChangeSubmissionStatus(' + realIdx + ', \'' + st + '\')" class="cursor-pointer px-2.5 py-1 text-[10px] tracking-[0.12em] uppercase border transition-colors ' +
+          return '<button type="button" onclick="quickChangeSubmissionStatus(' + realIdx + ', \'' + st + '\')" class="cursor-pointer px-2.5 py-1 rounded-lg text-[10px] tracking-[0.12em] uppercase border transition-colors ' +
             (isActive
-              ? 'bg-[#1A1A1A] text-white border-[#1A1A1A] font-semibold'
-              : 'bg-white text-[#757575] border-[#E8E6E1] hover:border-[#1A1A1A] hover:text-[#1A1A1A]') + '">' +
+              ? 'bg-[#E2C275] text-black border-[#E2C275] font-semibold'
+              : 'bg-white/[0.04] text-neutral-400 border-white/10 hover:border-white/30 hover:text-white') + '">' +
             (isActive ? '✓ ' : '') + st +
           '</button>';
         }).join('');
 
-        return '<div class="bg-[#FAF9F6] border border-[#E8E6E1] p-4 sm:p-5">' +
-          '<div class="flex flex-wrap items-start justify-between gap-3 pb-3 mb-3 border-b border-[#E8E6E1]">' +
+        return '<div class="bg-white/[0.03] border border-white/10 rounded-xl p-4 sm:p-5">' +
+          '<div class="flex flex-wrap items-start justify-between gap-3 pb-3 mb-3 border-b border-white/10">' +
             '<div>' +
               '<div class="flex flex-wrap items-center gap-2">' +
-                '<strong class="font-serif text-xl text-[#1A1A1A]">' + item.clientName + '</strong>' +
-                '<span class="bg-[#1A1A1A] text-white text-[10px] px-2 py-0.5 uppercase">' + item.count + ' Foto</span>' +
-                '<span class="border px-2 py-0.5 text-[10px] tracking-[0.14em] uppercase font-semibold ' + badgeStyle + '">' + currentStatus + '</span>' +
+                '<strong class="font-serif text-xl text-white">' + item.clientName + '</strong>' +
+                '<span class="bg-white/10 text-white text-[10px] px-2.5 py-0.5 rounded-full uppercase">' + item.count + ' Foto</span>' +
+                '<span class="border rounded-full px-2.5 py-0.5 text-[10px] tracking-[0.14em] uppercase font-semibold ' + badgeStyle + '">' + currentStatus + '</span>' +
               '</div>' +
-              '<p class="text-[11px] text-[#757575] mt-0.5">' + item.galleryTitle + ' &bull; ' + item.timestamp + '</p>' +
-              (item.editorNote ? '<p class="text-[11px] text-[#1A1A1A] bg-white border border-[#E8E6E1] px-2.5 py-1 mt-1.5 inline-block"><strong>Catatan:</strong> ' + item.editorNote + '</p>' : '') +
+              '<p class="text-[11px] text-neutral-400 mt-1">' + item.galleryTitle + ' &bull; ' + item.timestamp + '</p>' +
+              (item.editorNote ? '<p class="text-[11px] text-neutral-200 bg-black/40 border border-white/10 rounded-lg px-2.5 py-1 mt-1.5 inline-block"><strong class="text-[#E2C275]">Catatan:</strong> ' + item.editorNote + '</p>' : '') +
             '</div>' +
             '<div class="flex flex-wrap items-center gap-2">' +
-              '<button type="button" onclick="openEditSubmissionModal(' + realIdx + ')" class="cursor-pointer bg-[#B89758] hover:opacity-90 text-white px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-opacity">✎ Edit</button>' +
-              '<button type="button" onclick="copyHistoryItem(' + realIdx + ', false)" class="cursor-pointer bg-white hover:bg-[#1A1A1A] hover:text-white border border-[#E8E6E1] px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">Copy Lightroom</button>' +
-              '<button type="button" onclick="copyHistoryItem(' + realIdx + ', true)" class="cursor-pointer bg-white hover:bg-[#1A1A1A] hover:text-white border border-[#E8E6E1] px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">Copy List</button>' +
-              '<button type="button" onclick="downloadHistoryTxt(' + realIdx + ')" class="cursor-pointer bg-white hover:bg-[#1A1A1A] hover:text-white border border-[#E8E6E1] px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">↓ Download TXT</button>' +
-              '<button type="button" onclick="sendHistoryWhatsApp(' + realIdx + ')" class="cursor-pointer bg-[#1F8E4D] hover:opacity-90 text-white px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-opacity">Kirim WhatsApp</button>' +
+              '<button type="button" onclick="openEditSubmissionModal(' + realIdx + ')" class="cursor-pointer bg-[#E2C275] hover:opacity-90 text-black rounded-lg px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] uppercase transition-opacity">✎ Edit</button>' +
+              '<button type="button" onclick="copyHistoryItem(' + realIdx + ', false)" class="cursor-pointer bg-white/[0.05] hover:bg-white hover:text-black text-white border border-white/15 rounded-lg px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">Copy Lightroom</button>' +
+              '<button type="button" onclick="copyHistoryItem(' + realIdx + ', true)" class="cursor-pointer bg-white/[0.05] hover:bg-white hover:text-black text-white border border-white/15 rounded-lg px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">Copy List</button>' +
+              '<button type="button" onclick="downloadHistoryTxt(' + realIdx + ')" class="cursor-pointer bg-white/[0.05] hover:bg-white hover:text-black text-white border border-white/15 rounded-lg px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">↓ Download TXT</button>' +
+              '<button type="button" onclick="sendHistoryWhatsApp(' + realIdx + ')" class="cursor-pointer bg-[#1F8E4D] hover:bg-emerald-600 text-white rounded-lg px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] uppercase transition-colors">Kirim WhatsApp</button>' +
             '</div>' +
           '</div>' +
 
           '<div class="flex flex-wrap items-center gap-1.5 mb-3">' +
-            '<span class="text-[10px] tracking-[0.14em] uppercase text-[#757575] mr-1">Check Status:</span>' +
+            '<span class="text-[10px] tracking-[0.14em] uppercase text-neutral-400 mr-1">Check Status:</span>' +
             statusButtonsHtml +
           '</div>' +
 
-          '<div class="bg-white border border-[#E8E6E1] p-3 font-mono text-[11px] text-[#1A1A1A] break-all">' + item.lightroomString + '</div>' +
+          '<div class="bg-black/40 border border-white/10 rounded-lg p-3 font-mono text-[11px] text-neutral-200 break-all">' + item.lightroomString + '</div>' +
         '</div>';
       }).join('');
     }
