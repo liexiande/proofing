@@ -238,11 +238,9 @@
             <p class="text-[10px] tracking-[0.24em] uppercase text-[#E2C275] font-medium">KONFIGURASI LINK &amp; KUOTA</p>
             <h2 class="font-serif text-2xl sm:text-3xl text-white">Tambah / Edit Project Galeri Klien</h2>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="openEditClientUserModal(' + idx + ')" class="cursor-pointer bg-[#E2C275] hover:opacity-90 text-black rounded-lg px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] uppercase transition-opacity">✎ Edit</button>
-            <button type="button" onclick="copyHistoryItem(' + realIdx + ', false)" class="cursor-pointer bg-white/[0.05] hover:bg-white hover:text-black text-white border border-white/15 rounded-lg px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors">Copy Lightroom</button>
-            </button>
-          </div>
+          <button type="button" onclick="startNewProjectForm()" class="cursor-pointer bg-white/[0.05] hover:bg-[#E2C275] hover:text-black text-white border border-white/15 rounded-lg px-3.5 py-2 text-[10px] font-medium tracking-[0.14em] uppercase transition-colors self-start sm:self-auto">
+            + Project Baru
+          </button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -592,7 +590,11 @@
         <span class="text-neutral-700">|</span>
         <span id="lbFilename" class="text-xs font-mono">-</span>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button type="button" id="lbDownloadBtn" onclick="downloadLightboxPhoto()" class="cursor-pointer flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-white/25 hover:border-[#E2C275] hover:bg-[#E2C275] hover:text-black text-xs uppercase transition-colors" title="Download Foto">
+          <span>↓</span>
+          <span class="hidden sm:inline">Download</span>
+        </button>
         <button type="button" id="lbSelectBtn" onclick="toggleLightboxSelect()" class="cursor-pointer flex items-center gap-2 px-4 py-2 rounded-full border border-white/30 hover:border-[#E2C275] text-xs uppercase transition-colors">
           <span id="lbHeartIcon">♡</span>
           <span id="lbSelectText">Pilih Foto</span>
@@ -820,7 +822,6 @@
           if (Array.isArray(parsed.savedSelections)) {
             selectedFilenames = new Set(parsed.savedSelections);
           }
-          // Sinkronkan ulang pilihan terbaru dari server
           callBackend('loginClientUser', [folderId, loggedInClientUser, loggedInClientPass])
             .then(function(res) {
               if (res && res.status === 'success') {
@@ -1025,18 +1026,25 @@
         const isSelected = selectedFilenames.has(photo.filename);
         const isDisabled = !isSelected && quotaFull;
         const safeFilenameArg = photo.filename.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const safeUrlArg = String(photo.fullUrl || photo.url || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
         return '<div class="photo-card masonry-item group relative bg-neutral-900 rounded-xl overflow-hidden cursor-pointer border ' + (isSelected ? 'border-rose-500 ring-2 ring-rose-500/80' : 'border-white/5 hover:border-white/25') + ' transition-all duration-300" onclick="openLightbox(' + idx + ')">' +
           '<img src="' + photo.url + '" alt="' + photo.filename + '" loading="lazy" class="w-full block transition-transform duration-700 ease-out group-hover:scale-105">' +
-          '<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/25 flex flex-col justify-between p-3.5 ' + (isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100') + ' transition-opacity">' +
+          '<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25 flex flex-col justify-between p-3 sm:p-3.5 transition-opacity">' +
             '<div class="flex items-center justify-between gap-2">' +
               (showFolderBadge ? '<span class="bg-black/65 backdrop-blur-md border border-white/15 text-white text-[9px] tracking-[0.14em] uppercase px-2.5 py-1 rounded-full">' + photo.folderName + '</span>' : '<span></span>') +
               (isSelected ? '<span class="bg-rose-600 text-white text-[9px] font-semibold tracking-[0.18em] uppercase px-2.5 py-1 rounded-full shadow">Selected</span>' : '') +
             '</div>' +
-            '<div class="flex items-center justify-between gap-2">' +
-              '<span class="text-white/90 text-[11px] font-mono truncate">' + photo.filename + '</span>' +
-              '<button type="button" onclick="event.stopPropagation(); togglePhotoSelection(\'' + safeFilenameArg + '\')" class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition-colors ' + (isSelected ? 'bg-rose-600 text-white' : (isDisabled ? 'bg-neutral-800/80 text-neutral-500' : 'bg-white/95 hover:bg-[#E2C275] text-black')) + '">' +
-                (isSelected ? '♥' : '♡') +
-              '</button>' +
+            '<div class="flex items-end justify-between gap-2">' +
+              '<span class="text-white/90 text-[10px] sm:text-[11px] font-mono truncate opacity-0 group-hover:opacity-100 transition-opacity">' + photo.filename + '</span>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<button type="button" title="Download foto" onclick="event.stopPropagation(); downloadPhoto(\'' + safeUrlArg + '\', \'' + safeFilenameArg + '\')" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center bg-black/60 hover:bg-[#E2C275] hover:text-black text-white border border-white/20 backdrop-blur-md shadow-lg transition-colors text-xs sm:text-sm">' +
+                  '↓' +
+                '</button>' +
+                '<button type="button" title="' + (isSelected ? 'Hapus dari Pilihan Saya' : 'Tambahkan ke Pilihan Saya') + '" onclick="event.stopPropagation(); togglePhotoSelection(\'' + safeFilenameArg + '\')" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shadow-lg transition-colors text-sm ' + (isSelected ? 'bg-rose-600 text-white' : (isDisabled ? 'bg-neutral-800/80 text-neutral-500' : 'bg-white/95 hover:bg-[#E2C275] text-black')) + '">' +
+                  (isSelected ? '♥' : '♡') +
+                '</button>' +
+              '</div>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -1130,6 +1138,44 @@
     function toggleLightboxSelect() {
       const p = currentFilteredPhotos[currentLightboxIndex];
       if (p) togglePhotoSelection(p.filename);
+    }
+
+    function downloadPhoto(url, filename) {
+      if (!url) return showToast('URL foto tidak tersedia', '!');
+      showToast('Menyiapkan download: ' + filename, '↓');
+
+      fetch(url, { mode: 'cors' })
+        .then(function(res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.blob();
+        })
+        .then(function(blob) {
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = filename || 'photo.jpg';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { URL.revokeObjectURL(blobUrl); }, 2000);
+          showToast('Download selesai: ' + filename);
+        })
+        .catch(function() {
+          const a = document.createElement('a');
+          a.href = url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.download = filename || 'photo.jpg';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('Membuka foto di tab baru untuk disimpan', '↗');
+        });
+    }
+
+    function downloadLightboxPhoto() {
+      const p = currentFilteredPhotos[currentLightboxIndex];
+      if (p) downloadPhoto(p.fullUrl || p.url, p.filename);
     }
 
     function openSubmitModal() {
@@ -1696,7 +1742,6 @@
         resetSelections
       ])
         .then(function(res) {
-          // Fallback otomatis jika deployment GAS belum di-update ke versi terbaru yang memiliki updateClientUser
           if (res && res.status === 'error' && String(res.message || '').toLowerCase().indexOf('tidak dikenal') !== -1) {
             return callBackend('addClientUser', [
               verifiedAdminUser,
